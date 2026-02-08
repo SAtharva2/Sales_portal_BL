@@ -41,14 +41,17 @@ export default function BasicDetailsForm({ onComplete }: BasicDetailsProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      pan: "",
-      fullName: "",
-      email: "",
-      addressLine1: "",
-      addressLine2: "",
-      pincode: "",
-      city: "",
-      state: "",
+      pan: "ABCDE1234F",
+      fullName: "Vikram Malhotra",
+      email: "vikram.m@example.com",
+      gender: "Male",
+      natureOfBusiness: "Services",
+      addressLine1: "123 Business Park, BKC",
+      addressLine2: "Near ICICI Bank",
+      pincode: "400051",
+      city: "Mumbai",
+      state: "Maharashtra",
+      dob: new Date("1990-01-15"),
     },
   });
 

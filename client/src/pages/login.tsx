@@ -11,10 +11,15 @@ export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState("sales@nbfc.com");
   const [password, setPassword] = useState("password123");
+  const [secureKey, setSecureKey] = useState("NBFC-SEC-8472-9103-KM92-X");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (secureKey.replace(/-/g, "").length !== 23) {
+      alert("Invalid Secure Key length. Please enter the 23-digit management key.");
+      return;
+    }
     setIsLoading(true);
     // Simulate API call
     setTimeout(() => {
@@ -91,6 +96,24 @@ export default function LoginPage() {
                   className="h-11 bg-slate-50 border-slate-200 focus:border-[#004499] focus:ring-[#004499]/20 transition-all"
                   required
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="secureKey" className="flex items-center gap-2">
+                  Management Secure Key (23-digits)
+                  <ShieldCheck size={14} className="text-[#004499]" />
+                </Label>
+                <Input 
+                  id="secureKey" 
+                  type="text" 
+                  placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXX"
+                  value={secureKey}
+                  onChange={(e) => setSecureKey(e.target.value.toUpperCase())}
+                  className="h-11 font-mono text-xs tracking-widest bg-slate-50 border-slate-200 focus:border-[#004499] focus:ring-[#004499]/20 transition-all"
+                  required
+                  maxLength={30}
+                />
+                <p className="text-[10px] text-slate-400">Enterprise-grade 23-digit key required for management demo.</p>
               </div>
 
               <Button 

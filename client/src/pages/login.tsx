@@ -9,7 +9,7 @@ import loginBg from "@/assets/login-bg.jpg";
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [email, setEmail] = useState("sales@nbfc.com");
+  const [email, setEmail] = useState("admin@nbfc.com");
   const [password, setPassword] = useState("password123");
   const [secureKey, setSecureKey] = useState("NBFC-SEC-8472-9103-KM92-X");
   const [isLoading, setIsLoading] = useState(false);

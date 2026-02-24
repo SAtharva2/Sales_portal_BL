@@ -9,12 +9,17 @@ import AppLayout from "@/components/layout/app-layout";
 import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
 import LeadJourneyPage from "@/pages/lead-journey";
+import AdminDashboardPage from "@/pages/admin-dashboard";
 import NotFound from "@/pages/not-found";
 
 // Protected Route Wrapper
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
-  const { isAuthenticated } = useAuth();
+function ProtectedRoute({ component: Component, adminOnly = false }: { component: React.ComponentType, adminOnly?: boolean }) {
+  const { isAuthenticated, user } = useAuth();
   if (!isAuthenticated) return <Redirect to="/login" />;
+  
+  // Check if current user is admin (using the email logic for mockup)
+  const isAdmin = user?.email?.includes("admin");
+  if (adminOnly && !isAdmin) return <Redirect to="/dashboard" />;
   
   return (
     <AppLayout>
@@ -31,6 +36,9 @@ function Router() {
       {/* Protected Routes */}
       <Route path="/dashboard">
         <ProtectedRoute component={DashboardPage} />
+      </Route>
+      <Route path="/admin">
+        <ProtectedRoute component={AdminDashboardPage} adminOnly />
       </Route>
       <Route path="/leads/new">
         <ProtectedRoute component={LeadJourneyPage} />

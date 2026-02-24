@@ -1,0 +1,157 @@
+Don’t create back end just create a data with dummy details
+
+📌 Module: Admin Role & User Management
+
+1. Objective
+
+To enable Admin users to manage:
+	•	User creation and lifecycle
+	•	Role assignment
+	•	Reporting hierarchy mapping
+	•	Visibility of all leads in the system
+
+This module ensures a scalable role-based structure for Sales operations.
+
+⸻
+
+2. User Roles
+
+2.1 Primary Roles
+
+The system will have two primary login categories:
+	1.	Admin
+	2.	Sales
+
+Within the Sales category, sub-roles exist for hierarchy purposes:
+	•	Sales Executive
+	•	Team Leader
+	•	Sales Manager
+
+⸻
+
+3. Admin Role – Functional Capabilities
+
+3.1 Admin Dashboard Access
+
+After successful login, Admin users will have access to:
+	•	View all users
+	•	View all leads (across system)
+	•	Create new users
+	•	Activate users
+	•	Deactivate users
+	•	Manage reporting hierarchy
+
+⸻
+
+4. User Management – Admin Functionalities
+
+4.1 Create User
+
+Admin must be able to create new users with the following mandatory fields:
+
+Field	Type	Mandatory	Description
+Email ID	String	Yes	Used as Username (Unique)
+Mobile Number	String	Yes	Contact number
+Role	Dropdown	Yes	Sales Executive / Team Leader / Sales Manager
+Reporting Manager	Dropdown	Conditional	Based on role selection
+
+Reporting Manager Logic
+	•	If Role = Sales Executive → Must assign a Team Leader
+	•	If Role = Team Leader → Must assign a Sales Manager
+	•	If Role = Sales Manager → Reporting field optional or mapped to Admin
+	•	If Role = Admin → No reporting required
+
+System must validate correct hierarchy mapping during user creation.
+
+⸻
+
+4.2 Activate User
+
+Admin can activate a previously deactivated user.
+
+Status Values:
+	•	Active
+	•	Inactive
+
+Only Active users can log in.
+
+⸻
+
+4.3 Deactivate User
+
+Admin can deactivate any non-admin user.
+	•	Deactivated users cannot log in.
+	•	Their historical data remains intact.
+	•	Leads remain mapped unless reassigned.
+
+⸻
+
+5. Role-Based Hierarchy Model
+
+The system must support one-to-many hierarchy mapping.
+
+Hierarchy Structure:
+
+Sales Manager
+↳ Multiple Team Leaders
+  ↳ Multiple Sales Executives
+
+Rules:
+	•	Multiple Sales Executives can report to one Team Leader.
+	•	Multiple Team Leaders can report to one Sales Manager.
+	•	A Sales Executive cannot directly report to Sales Manager (unless future configuration allows).
+	•	Hierarchy must be stored in relational structure (User ID mapping).
+
+⸻
+
+6. Lead Visibility Rules
+
+6.1 Admin
+	•	Can view ALL leads in the system.
+	•	No restrictions.
+	•	Can filter by:
+	•	Sales Executive
+	•	Team Leader
+	•	Sales Manager
+	•	Lead Status
+	•	Date
+
+⸻
+
+6.2 Team Leader
+	•	Can view:
+	•	All leads assigned to them
+	•	All leads assigned to their Sales Executives
+
+⸻
+
+6.3 Sales Executive
+	•	Can view:
+	•	Only their assigned leads
+
+⸻
+
+7. Post-Login Dashboard Behavior
+
+7.1 Admin Dashboard
+
+Widgets:
+	•	Total Users
+	•	Active Users
+	•	Total Leads
+	•	Leads by Status
+	•	Hierarchy Overview
+
+Tables:
+	•	User List Table
+	•	Lead List Table
+
+⸻
+
+⸻
+
+⸻
+
+8. Backend Considerations (To Be Implemented Later)
+	•	SSO API integration (currently dummy credentials)
+	•	Role validation middleware

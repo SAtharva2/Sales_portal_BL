@@ -40,8 +40,8 @@ export default function AdminDashboard() {
   };
 
   const getReportingManagers = (role: string) => {
-    if (role === "Sales Executive") return users.filter(u => u.role === "Team Leader");
-    if (role === "Team Leader") return users.filter(u => u.role === "Sales Manager");
+    if (role === "Sales Executive" || role === "Sales Lead") return users.filter(u => u.role === "Team Leader" || u.role === "Sales Manager");
+    if (role === "Team Leader" || role === "Sales Lead") return users.filter(u => u.role === "Sales Manager");
     return [];
   };
 
@@ -52,7 +52,11 @@ export default function AdminDashboard() {
           <h1 className="text-3xl font-heading font-bold text-slate-900">Admin Command Center</h1>
           <p className="text-slate-500">Manage your enterprise hierarchy and monitor all system leads.</p>
         </div>
-        <Button onClick={() => setShowCreateUser(true)} className="bg-[#004499] hover:bg-[#003377]">
+        <Button 
+          data-testid="button-create-user"
+          onClick={() => setShowCreateUser(true)} 
+          className="bg-[#004499] hover:bg-[#003377]"
+        >
           <UserPlus className="mr-2 h-4 w-4" />
           Create New User
         </Button>
@@ -213,21 +217,38 @@ export default function AdminDashboard() {
             <CardHeader>
               <CardTitle>Organization View</CardTitle>
             </CardHeader>
-            <CardContent className="p-12 text-center bg-slate-50 rounded-lg border-2 border-dashed border-slate-200">
-               <div className="max-w-md mx-auto space-y-4">
-                  <div className="p-4 bg-white border border-blue-100 rounded-lg shadow-sm">
-                    <p className="text-xs font-bold text-blue-600 uppercase">Sales Manager</p>
-                    <p className="font-medium">{users.find(u => u.role === "Sales Manager")?.email}</p>
+            <CardContent className="p-12 bg-slate-50 rounded-lg border-2 border-dashed border-slate-200">
+               <div className="max-w-4xl mx-auto space-y-8">
+                  {/* Manager Level */}
+                  <div className="flex justify-center">
+                    <div className="p-4 bg-white border border-blue-200 rounded-lg shadow-sm min-w-[200px] text-center">
+                      <p className="text-xs font-bold text-blue-600 uppercase">Sales Manager</p>
+                      <p className="font-medium text-sm">{users.find(u => u.role === "Sales Manager")?.email}</p>
+                    </div>
                   </div>
-                  <div className="w-0.5 h-8 bg-slate-200 mx-auto" />
-                  <div className="p-4 bg-white border border-emerald-100 rounded-lg shadow-sm">
-                    <p className="text-xs font-bold text-emerald-600 uppercase">Team Leader</p>
-                    <p className="font-medium">{users.find(u => u.role === "Team Leader")?.email}</p>
-                  </div>
-                  <div className="w-0.5 h-8 bg-slate-200 mx-auto" />
-                  <div className="p-4 bg-white border border-slate-200 rounded-lg shadow-sm">
-                    <p className="text-xs font-bold text-slate-500 uppercase">Sales Executive</p>
-                    <p className="font-medium">{users.find(u => u.role === "Sales Executive")?.email}</p>
+
+                  <div className="flex justify-center gap-16 relative">
+                    <div className="absolute top-[-32px] left-1/2 w-px h-8 bg-slate-300"></div>
+                    
+                    {/* Team Leader / Sales Lead Level */}
+                    <div className="flex flex-col items-center">
+                      <div className="p-4 bg-white border border-emerald-200 rounded-lg shadow-sm min-w-[180px] text-center">
+                        <p className="text-xs font-bold text-emerald-600 uppercase">Team Leader</p>
+                        <p className="font-medium text-sm">{users.find(u => u.role === "Team Leader")?.email}</p>
+                      </div>
+                      <div className="w-px h-8 bg-slate-300"></div>
+                      <div className="p-4 bg-white border border-slate-200 rounded-lg shadow-sm min-w-[180px] text-center">
+                        <p className="text-xs font-bold text-slate-500 uppercase">Sales Executive</p>
+                        <p className="font-medium text-sm">{users.find(u => u.role === "Sales Executive")?.email}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-center">
+                      <div className="p-4 bg-white border border-amber-200 rounded-lg shadow-sm min-w-[180px] text-center">
+                        <p className="text-xs font-bold text-amber-600 uppercase">Sales Lead</p>
+                        <p className="font-medium text-sm">{users.find(u => u.role === "Sales Lead")?.email || "Unassigned"}</p>
+                      </div>
+                    </div>
                   </div>
                </div>
             </CardContent>
@@ -268,6 +289,7 @@ export default function AdminDashboard() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Sales Executive">Sales Executive</SelectItem>
+                      <SelectItem value="Sales Lead">Sales Lead</SelectItem>
                       <SelectItem value="Team Leader">Team Leader</SelectItem>
                       <SelectItem value="Sales Manager">Sales Manager</SelectItem>
                     </SelectContent>

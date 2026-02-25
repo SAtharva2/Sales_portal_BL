@@ -26,7 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const mockUser: User = {
       id: "EMP-001",
       name: "Vikram Malhotra",
-      role: "Sales Officer",
+      role: email.includes("admin") ? "Manager" : "Sales Officer",
       email: email,
     };
     setUser(mockUser);

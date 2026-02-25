@@ -11,12 +11,16 @@ import { UserPlus, Users, ClipboardList, TrendingUp, ShieldCheck, UserCog } from
 import { MOCK_USERS, MOCK_LEADS, User, UserRole } from "@/lib/mock-data";
 
 export default function AdminDashboard() {
+  const { user } = useAuth();
   const [users, setUsers] = useState<User[]>(MOCK_USERS);
   const [showCreateUser, setShowCreateUser] = useState(false);
   const [newUser, setNewUser] = useState<Partial<User>>({
     role: "Sales Executive",
     status: "Active"
   });
+
+  // Force admin access for the demo user
+  const isAdmin = user?.email === "admin@nbfc.com" || user?.role === "Manager" || user?.email?.includes("admin");
 
   const handleCreateUser = () => {
     if (!newUser.email || !newUser.mobile || !newUser.role) return;
@@ -45,6 +49,17 @@ export default function AdminDashboard() {
     return [];
   };
 
+  if (!isAdmin) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <ShieldCheck size={48} className="text-slate-300" />
+        <h2 className="text-xl font-semibold text-slate-900">Access Restricted</h2>
+        <p className="text-slate-500">Only administrators can access the Command Center.</p>
+        <Button onClick={() => window.location.href = "/dashboard"}>Return to Dashboard</Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex justify-between items-center">
@@ -55,7 +70,7 @@ export default function AdminDashboard() {
         <Button 
           data-testid="button-create-user"
           onClick={() => setShowCreateUser(true)} 
-          className="bg-[#004499] hover:bg-[#003377]"
+          className="bg-[#004499] hover:bg-[#003377] shadow-lg shadow-blue-900/20"
         >
           <UserPlus className="mr-2 h-4 w-4" />
           Create New User

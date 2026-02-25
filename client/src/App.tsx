@@ -18,7 +18,7 @@ function ProtectedRoute({ component: Component, adminOnly = false }: { component
   if (!isAuthenticated) return <Redirect to="/login" />;
   
   // Check if current user is admin (using the email logic for mockup)
-  const isAdmin = user?.email?.includes("admin");
+  const isAdmin = user?.email === "admin@nbfc.com" || user?.email?.includes("admin") || user?.role === "Manager";
   if (adminOnly && !isAdmin) return <Redirect to="/dashboard" />;
   
   return (

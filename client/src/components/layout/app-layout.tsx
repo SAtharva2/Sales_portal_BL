@@ -21,7 +21,7 @@ import {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const [location] = useLocation();
-  const isAdmin = user?.email?.includes("admin");
+  const isAdmin = user?.email === "admin@nbfc.com" || user?.email?.includes("admin") || user?.role === "Manager";
 
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", active: location === "/dashboard" },

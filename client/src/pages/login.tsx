@@ -16,10 +16,6 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (secureKey.replace(/-/g, "").length !== 23) {
-      alert("Invalid Secure Key length. Please enter the 23-digit management key.");
-      return;
-    }
     setIsLoading(true);
     // Simulate API call
     setTimeout(() => {

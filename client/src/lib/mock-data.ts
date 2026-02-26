@@ -6,18 +6,6 @@ export interface Lead {
   stage: "New" | "Pre-Offer" | "Offer Generated" | "Post-Offer";
   subStage: "Data Capture" | "Consent Pending" | "Consent Approved" | "Offer Ready" | "Link Sent";
   createdAt: string;
-  assignedTo: string; // User ID
-}
-
-export type UserRole = "Admin" | "Sales Executive" | "Team Leader" | "Sales Manager";
-
-export interface User {
-  id: string;
-  email: string;
-  mobile: string;
-  role: UserRole;
-  reportingTo?: string; // User ID
-  status: "Active" | "Inactive";
 }
 
 export interface GSTRecord {
@@ -32,39 +20,6 @@ export interface UdyamRecord {
   enterpriseType: "Micro" | "Small" | "Medium";
 }
 
-export const MOCK_USERS: User[] = [
-  {
-    id: "USR-001",
-    email: "admin@nbfc.com",
-    mobile: "9999999999",
-    role: "Admin",
-    status: "Active"
-  },
-  {
-    id: "USR-002",
-    email: "manager@nbfc.com",
-    mobile: "9888888888",
-    role: "Sales Manager",
-    status: "Active"
-  },
-  {
-    id: "USR-003",
-    email: "tl@nbfc.com",
-    mobile: "9777777777",
-    role: "Team Leader",
-    reportingTo: "USR-002",
-    status: "Active"
-  },
-  {
-    id: "USR-004",
-    email: "sales@nbfc.com",
-    mobile: "9666666666",
-    role: "Sales Executive",
-    reportingTo: "USR-003",
-    status: "Active"
-  }
-];
-
 export const MOCK_LEADS: Lead[] = [
   {
     id: "LD-2023-001",
@@ -73,8 +28,7 @@ export const MOCK_LEADS: Lead[] = [
     pan: "ABCDE1234F",
     stage: "New",
     subStage: "Data Capture",
-    createdAt: "2023-10-26",
-    assignedTo: "USR-004"
+    createdAt: "2023-10-26"
   },
   {
     id: "LD-2023-002",
@@ -83,8 +37,7 @@ export const MOCK_LEADS: Lead[] = [
     pan: "FGHIJ5678K",
     stage: "Pre-Offer",
     subStage: "Consent Pending",
-    createdAt: "2023-10-25",
-    assignedTo: "USR-004"
+    createdAt: "2023-10-25"
   },
   {
     id: "LD-2023-003",
@@ -93,8 +46,7 @@ export const MOCK_LEADS: Lead[] = [
     pan: "KLMNO9012P",
     stage: "Offer Generated",
     subStage: "Link Sent",
-    createdAt: "2023-10-24",
-    assignedTo: "USR-004"
+    createdAt: "2023-10-24"
   }
 ];
 

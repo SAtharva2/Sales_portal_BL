@@ -23,28 +23,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = (email: string) => {
     // Mock login logic
-    let role: "Sales Officer" | "Manager" = "Sales Officer";
-    let name = "Sales Executive";
-
-    if (email === "admin@nbfc.com") {
-      role = "Manager";
-      name = "System Admin";
-    } else if (email === "manager@nbfc.com") {
-      role = "Manager";
-      name = "Sales Manager";
-    } else {
-      name = "Sales Executive";
-    }
-
     const mockUser: User = {
-      id: "EMP-" + Math.floor(Math.random() * 1000),
-      name: name,
-      role: role,
+      id: "EMP-001",
+      name: "Vikram Malhotra",
+      role: "Sales Officer",
       email: email,
     };
     setUser(mockUser);
     localStorage.setItem("sales_user", JSON.stringify(mockUser));
-    setLocation(email === "admin@nbfc.com" || email === "manager@nbfc.com" ? "/admin" : "/dashboard");
+    setLocation("/dashboard");
   };
 
   const logout = () => {

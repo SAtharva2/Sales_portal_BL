@@ -2,52 +2,42 @@ import { useState } from "react";
 import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ShieldCheck, ChevronRight, Lock, Users } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Lock, ShieldCheck, ChevronRight } from "lucide-react";
+import loginBg from "@/assets/login-bg.jpg";
 
 export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState("sales@nbfc.com");
+  const [password, setPassword] = useState("password123");
   const [secureKey, setSecureKey] = useState("NBFC-SEC-8472-9103-KM92-X");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (secureKey.replace(/-/g, "").length !== 23) {
+      alert("Invalid Secure Key length. Please enter the 23-digit management key.");
+      return;
+    }
     setIsLoading(true);
+    // Simulate API call
     setTimeout(() => {
       login(email);
       setIsLoading(false);
-    }, 800);
+    }, 1000);
   };
 
-  const loginOptions = [
-    {
-      role: "Sales Executive",
-      email: "sales@nbfc.com",
-      description: "Access Lead Wizard & Dashboard",
-      icon: Users,
-      color: "blue"
-    },
-    {
-      role: "Sales Manager",
-      email: "manager@nbfc.com",
-      description: "Manage Team & Hierarchy",
-      icon: ShieldCheck,
-      color: "emerald"
-    },
-    {
-      role: "System Admin",
-      email: "admin@nbfc.com",
-      description: "Full Command Center Access",
-      icon: Lock,
-      color: "indigo"
-    }
-  ];
-
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 font-sans">
+    <div className="min-h-screen w-full flex bg-slate-50">
       {/* Left Side - Hero/Brand */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#004499]">
         <div className="absolute inset-0 bg-[#004499]/90 mix-blend-multiply z-10" />
+        <img 
+          src={loginBg} 
+          alt="Office" 
+          className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-50"
+        />
         <div className="relative z-20 flex flex-col justify-between p-12 h-full text-white">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded flex items-center justify-center border border-white/20">
@@ -57,12 +47,11 @@ export default function LoginPage() {
           </div>
           
           <div className="max-w-md">
-            <h1 className="font-heading text-5xl font-bold mb-6 leading-tight">
-              The Future of <br />
-              <span className="text-blue-200">NBFC Sales</span>
+            <h1 className="font-heading text-4xl font-bold mb-6 leading-tight">
+              Secure Pre-Offer Journey Management
             </h1>
             <p className="text-blue-100 text-lg leading-relaxed">
-              Empowering sales teams with precision tools, real-time analytics, and bank-grade security.
+              Empowering sales teams to deliver faster turnarounds with bank-grade security and compliance.
             </p>
           </div>
 
@@ -73,91 +62,80 @@ export default function LoginPage() {
       </div>
 
       {/* Right Side - Login Form */}
-      <div className="flex-1 flex items-center justify-center p-6 md:p-12">
-        <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="text-center md:text-left">
-            <h2 className="text-3xl font-heading font-bold text-slate-900 mb-2">Portal Access</h2>
-            <p className="text-slate-500">Select your role to continue</p>
-          </div>
-
-          <div className="grid gap-4">
-            {loginOptions.map((option) => (
-              <button
-                key={option.role}
-                type="button"
-                onClick={() => {
-                  setEmail(option.email);
-                  // Brief delay to show selection before auto-submitting
-                  setTimeout(() => {
-                    const form = document.querySelector('form');
-                    form?.requestSubmit();
-                  }, 150);
-                }}
-                className={`group relative flex items-start gap-4 p-4 rounded-xl border-2 transition-all text-left ${
-                  email === option.email 
-                    ? "border-[#004499] bg-blue-50/50 shadow-md" 
-                    : "border-slate-100 hover:border-slate-200 hover:bg-slate-50"
-                }`}
-              >
-                <div className={`p-2 rounded-lg transition-colors ${
-                  email === option.email ? "bg-[#004499] text-white" : "bg-slate-100 text-slate-500 group-hover:bg-slate-200"
-                }`}>
-                  <option.icon size={20} />
-                </div>
-                <div className="flex-1">
-                  <p className={`font-bold transition-colors ${
-                    email === option.email ? "text-[#004499]" : "text-slate-900"
-                  }`}>{option.role}</p>
-                  <p className="text-sm text-slate-500">{option.description}</p>
-                </div>
-                {email === option.email && (
-                  <div className="absolute top-4 right-4">
-                    <div className="w-2 h-2 bg-[#004499] rounded-full animate-pulse"></div>
-                  </div>
-                )}
-              </button>
-            ))}
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-6 pt-2">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
-                <ShieldCheck size={18} />
+      <div className="flex-1 flex items-center justify-center p-4 lg:p-8">
+        <Card className="w-full max-w-md border-0 shadow-xl bg-white">
+          <CardHeader className="space-y-1 pb-6">
+            <CardTitle className="text-2xl font-bold text-center text-slate-900">
+              Sales Officer Login
+            </CardTitle>
+            <CardDescription className="text-center text-slate-500">
+              Enter your ADID credentials to access the portal
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="email">ADID / Email</Label>
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="name@nbfc.com" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-11 bg-slate-50 border-slate-200 focus:border-[#004499] focus:ring-[#004499]/20 transition-all"
+                  required
+                />
               </div>
-              <Input
-                type="text"
-                placeholder="Management Secure Key"
-                value={secureKey}
-                onChange={(e) => setSecureKey(e.target.value)}
-                className="pl-10 h-12 bg-slate-50 border-slate-200 focus:ring-[#004499] rounded-lg"
-              />
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input 
+                  id="password" 
+                  type="password" 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="h-11 bg-slate-50 border-slate-200 focus:border-[#004499] focus:ring-[#004499]/20 transition-all"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="secureKey" className="flex items-center gap-2">
+                  Management Secure Key (23-digits)
+                  <ShieldCheck size={14} className="text-[#004499]" />
+                </Label>
+                <Input 
+                  id="secureKey" 
+                  type="text" 
+                  placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXX"
+                  value={secureKey}
+                  onChange={(e) => setSecureKey(e.target.value.toUpperCase())}
+                  className="h-11 font-mono text-xs tracking-widest bg-slate-50 border-slate-200 focus:border-[#004499] focus:ring-[#004499]/20 transition-all"
+                  required
+                  maxLength={30}
+                />
+                <p className="text-[10px] text-slate-400">Enterprise-grade 23-digit key required for management demo.</p>
+              </div>
+
+              <Button 
+                type="submit" 
+                className="w-full h-11 bg-[#004499] hover:bg-[#003377] text-white font-medium transition-all shadow-md hover:shadow-lg mt-2"
+                disabled={isLoading}
+              >
+                {isLoading ? "Verifying..." : (
+                  <span className="flex items-center gap-2">
+                    <Lock size={16} /> Secure Login
+                  </span>
+                )}
+              </Button>
+            </form>
+          </CardContent>
+          <CardFooter className="flex flex-col gap-4 border-t border-slate-100 pt-6">
+            <div className="text-center text-xs text-slate-400">
+              <p>By logging in, you agree to the Compliance Policy.</p>
+              <p>Access is monitored and logged for security.</p>
             </div>
-
-            <Button 
-              type="submit" 
-              className="w-full h-12 bg-[#004499] hover:bg-[#003377] text-white font-bold rounded-lg transition-all transform hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-blue-900/20"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <div className="flex items-center gap-2 justify-center">
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  Authenticating...
-                </div>
-              ) : (
-                <div className="flex items-center justify-center gap-2">
-                  Access Portal
-                  <ChevronRight size={18} />
-                </div>
-              )}
-            </Button>
-          </form>
-
-          <div className="text-center">
-            <p className="text-xs text-slate-400 uppercase tracking-widest font-medium">
-              Secured by NBFC Enterprise-Grade Encryption
-            </p>
-          </div>
-        </div>
+          </CardFooter>
+        </Card>
       </div>
     </div>
   );

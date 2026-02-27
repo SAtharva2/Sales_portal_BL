@@ -5,7 +5,11 @@ import { Slider } from "@/components/ui/slider";
 import { PartyPopper, ExternalLink, Calculator, Calendar, Banknote } from "lucide-react";
 import confetti from "canvas-confetti";
 
-export default function OfferDisplay() {
+interface OfferDisplayProps {
+  onComplete: (requiresBrp: boolean) => void;
+}
+
+export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
   const [amount, setAmount] = useState([100000]);
   const [tenure, setTenure] = useState([12]);
   const [showFinalOffer, setShowFinalOffer] = useState(false);
@@ -71,31 +75,22 @@ export default function OfferDisplay() {
 
             <div className="space-y-4">
                <div className="flex items-center justify-center gap-2 mb-6">
-                <label className="text-[10px] text-slate-400 font-mono uppercase">Internal: BRE Toggle</label>
+                <label className="text-[10px] text-slate-400 font-mono uppercase">Internal: BRP Requirement Toggle</label>
                 <Button variant="outline" size="sm" onClick={() => setBreFlag(!breFlag)} className="h-5 text-[10px] px-2">
-                  {breFlag ? 'BRE: YES' : 'BRE: NO'}
+                  {breFlag ? 'BRP: YES' : 'BRP: NO'}
                 </Button>
               </div>
 
-              {breFlag ? (
-                <div className="animate-in fade-in slide-in-from-bottom-2">
-                   <Button className="h-12 px-8 text-lg bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200">
-                    Accept Offer
-                    <ExternalLink className="ml-2 h-5 w-5" />
-                  </Button>
-                  <p className="text-xs text-slate-500 mt-3 italic">Redirecting to BRP for final documentation...</p>
-                </div>
-              ) : (
-                <div className="p-4 bg-slate-100 rounded-lg text-sm text-slate-500">
-                  Standard offer applied. No enhancement available.
-                </div>
-              )}
+              <Button 
+                onClick={() => onComplete(breFlag)}
+                className="h-12 px-8 text-lg bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200"
+              >
+                {breFlag ? 'Accept & Continue to BRP' : 'Accept & Complete'}
+                <ExternalLink className="ml-2 h-5 w-5" />
+              </Button>
             </div>
           </CardContent>
         </Card>
-        <Button variant="ghost" onClick={() => setShowFinalOffer(false)} className="mt-4 w-full text-slate-400">
-          Modify Selection
-        </Button>
       </div>
     );
   }

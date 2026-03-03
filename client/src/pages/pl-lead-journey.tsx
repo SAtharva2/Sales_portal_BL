@@ -51,7 +51,7 @@ export default function PlLeadJourneyPage() {
   const [error, setError] = useState("");
   const [randomDays, setRandomDays] = useState(0);
   const [formData, setFormData] = useState<any>({
-    pan: "",
+    pan: "ABCDE1234F",
     name: "Vikram Malhotra",
     dob: new Date("1990-05-20"),
     email: "vikram@example.com",
@@ -179,7 +179,7 @@ export default function PlLeadJourneyPage() {
         <div className="relative py-6 px-2">
           <div className="absolute top-1/2 left-0 w-full h-1 bg-slate-100 -translate-y-1/2 rounded-full" />
           <div 
-            className="absolute top-1/2 left-0 h-1 bg-[#E11D48] -translate-y-1/2 transition-all duration-700 ease-in-out rounded-full shadow-[0_0_12px_rgba(225,29,72,0.4)]" 
+            className="absolute top-1/2 left-0 h-1 bg-[#004499] -translate-y-1/2 transition-all duration-700 ease-in-out rounded-full shadow-[0_0_12px_rgba(0,68,153,0.4)]" 
             style={{ width: `${progressPercentage}%` }}
           />
           
@@ -196,7 +196,7 @@ export default function PlLeadJourneyPage() {
                       isCompleted 
                         ? "bg-emerald-500 border-emerald-500 text-white shadow-lg shadow-emerald-100" 
                         : isActive
-                          ? "bg-white border-[#E11D48] text-[#E11D48] ring-4 ring-rose-50 shadow-md scale-110"
+                          ? "bg-white border-[#004499] text-[#004499] ring-4 ring-blue-50 shadow-md scale-110"
                           : "bg-white border-slate-200 text-slate-300"
                     )}
                   >
@@ -204,7 +204,7 @@ export default function PlLeadJourneyPage() {
                   </div>
                   <span className={cn(
                     "mt-3 text-[10px] font-black uppercase tracking-widest transition-colors duration-300",
-                    isActive ? "text-[#E11D48]" : isCompleted ? "text-emerald-600" : "text-slate-400"
+                    isActive ? "text-[#004499]" : isCompleted ? "text-emerald-600" : "text-slate-400"
                   )}>
                     {s.title}
                   </span>
@@ -637,54 +637,60 @@ export default function PlLeadJourneyPage() {
 
           {/* Stage 4: Offer Display (Blue/Green) */}
           {stage === "offer" && (
-            <div className="p-12 max-w-2xl mx-auto space-y-10 animate-in slide-in-from-bottom-10 duration-700">
-              <div className="text-center space-y-4">
-                <div className="w-20 h-20 bg-[#004499]/10 rounded-full flex items-center justify-center mx-auto border-4 border-white shadow-xl animate-pulse">
-                  <PartyPopper className="text-[#004499] h-10 w-10" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-4xl font-black text-slate-900 tracking-tighter">Congratulations!</h2>
-                  <p className="text-slate-600 font-bold uppercase tracking-widest text-xs">You are eligible for a personal loan offer of</p>
-                </div>
-                <div className="text-6xl font-black text-[#004499] drop-shadow-sm transition-all">
-                  {formatCurrency(offerAmount)}
-                </div>
-              </div>
-
-              <div className="bg-slate-50/80 p-8 rounded-3xl border border-slate-100 space-y-8">
-                <div className="space-y-6">
-                  <div className="flex justify-between items-end">
-                    <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Custom Selection</Label>
-                    <span className="text-2xl font-black text-[#E11D48] bg-rose-50 px-3 py-1 rounded-lg border border-rose-100">{formatCurrency(selectedOfferRange[0])}</span>
+            <div className="max-w-3xl mx-auto py-8 animate-in slide-in-from-bottom-10 duration-700">
+              <Card className="border-0 shadow-2xl overflow-hidden relative">
+                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-emerald-500" />
+                <CardHeader className="text-center pt-12 pb-6">
+                  <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <PartyPopper className="text-emerald-600 h-8 w-8" />
                   </div>
-                  <Slider 
-                    value={selectedOfferRange} 
-                    onValueChange={setSelectedOfferRange}
-                    min={50000} 
-                    max={offerAmount} 
-                    step={5000}
-                    className="py-4"
-                  />
-                  <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-tighter italic">
-                    <span>Min: ₹50,000</span>
-                    <span>Approved Max: {formatCurrency(offerAmount)}</span>
-                  </div>
-                </div>
+                  <h2 className="text-3xl font-heading font-bold text-slate-900">Congratulations!</h2>
+                  <p className="text-slate-500 mt-2">Based on the business profile, the customer is eligible for a pre-approved offer.</p>
+                </CardHeader>
 
-                <div className="pt-6 border-t border-slate-200/50 flex flex-col gap-4">
-                  <Button 
-                    onClick={() => {
-                      setCurrentStepId(4);
-                      setStage("bank_initiate");
-                      confetti();
-                    }}
-                    className="w-full h-16 bg-[#004499] hover:bg-[#003377] text-lg font-black uppercase tracking-widest shadow-2xl shadow-blue-100 group"
-                  >
-                    Proceed to Bank Verification
-                    <ChevronRight className="ml-2 h-6 w-6 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </div>
-              </div>
+                <CardContent className="text-center pb-12">
+                  <div className="py-8 my-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-2">Approved Loan Amount</p>
+                    <div className="text-5xl font-bold text-[#004499]">
+                      {formatCurrency(offerAmount)}
+                    </div>
+                    <p className="text-xs text-slate-400 mt-4">*Subject to final verification</p>
+                  </div>
+
+                  <div className="max-w-md mx-auto space-y-8 mt-10">
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-end">
+                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Custom Selection</Label>
+                        <span className="text-2xl font-black text-[#004499] bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">{formatCurrency(selectedOfferRange[0])}</span>
+                      </div>
+                      <Slider 
+                        value={selectedOfferRange} 
+                        onValueChange={setSelectedOfferRange}
+                        min={50000} 
+                        max={offerAmount} 
+                        step={5000}
+                        className="py-4"
+                      />
+                      <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-tighter italic">
+                        <span>Min: ₹50,000</span>
+                        <span>Approved Max: {formatCurrency(offerAmount)}</span>
+                      </div>
+                    </div>
+
+                    <Button 
+                      onClick={() => {
+                        setCurrentStepId(4);
+                        setStage("bank_initiate");
+                        confetti();
+                      }}
+                      className="w-full h-16 bg-[#004499] hover:bg-[#003377] text-lg font-black uppercase tracking-widest shadow-2xl shadow-blue-100 group"
+                    >
+                      Proceed to Bank Verification
+                      <ChevronRight className="ml-2 h-6 w-6 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           )}
 

@@ -67,9 +67,11 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <Tabs defaultValue="leads" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2 mb-8 bg-slate-100 p-1">
+        <TabsList className="grid w-full max-w-lg grid-cols-3 mb-8 bg-slate-100 p-1">
           <TabsTrigger value="leads" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Lead Dashboard</TabsTrigger>
-          <TabsTrigger value="utm" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Marketing Tools</TabsTrigger>
+          <TabsTrigger value="create-bl" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Create BL Lead</TabsTrigger>
+          <TabsTrigger value="create-pl" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Create PL Lead</TabsTrigger>
+          <TabsTrigger value="utm" className="hidden">Marketing Tools</TabsTrigger>
         </TabsList>
 
         <TabsContent value="leads" className="space-y-8 mt-0">
@@ -79,18 +81,10 @@ export default function DashboardPage() {
               <p className="text-slate-500 mt-1 italic">Track performance and initiate new applications.</p>
             </div>
             <div className="flex gap-3">
-              <Link href="/leads/pl/new">
-                <Button className="bg-[#E11D48] hover:bg-[#BE123C] shadow-lg shadow-rose-100 h-12 px-6 text-base font-bold group">
-                  <UserIcon className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
-                  Create PL Lead
-                </Button>
-              </Link>
-              <Link href="/leads/new">
-                <Button className="bg-[#004499] hover:bg-[#003377] shadow-lg shadow-blue-100 h-12 px-6 text-base font-bold group">
-                  <Briefcase className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
-                  Create BL Lead
-                </Button>
-              </Link>
+               <Button variant="outline" onClick={() => setBaseUrl(baseUrl === "test.com" ? "marketing.nbfc.com" : "test.com")} className="border-slate-200 h-12 px-6 text-sm font-bold">
+                  <LinkIcon className="mr-2 h-4 w-4" />
+                  Marketing Tools
+               </Button>
             </div>
           </div>
 
@@ -188,6 +182,40 @@ export default function DashboardPage() {
               </TableBody>
             </Table>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="create-bl" className="mt-0">
+          <div className="max-w-4xl mx-auto py-12 text-center space-y-6 animate-in fade-in zoom-in-95">
+             <div className="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mx-auto border border-blue-100">
+                <Briefcase className="text-[#004499] h-10 w-10" />
+             </div>
+             <div className="space-y-2">
+                <h2 className="text-3xl font-black text-slate-900">Business Loan Lead</h2>
+                <p className="text-slate-500 font-medium">Initiate a new high-value business credit application.</p>
+             </div>
+             <Link href="/leads/new">
+                <Button className="bg-[#004499] hover:bg-[#003377] h-14 px-12 text-lg font-black uppercase tracking-widest shadow-xl shadow-blue-100">
+                   Launch BL Wizard
+                </Button>
+             </Link>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="create-pl" className="mt-0">
+          <div className="max-w-4xl mx-auto py-12 text-center space-y-6 animate-in fade-in zoom-in-95">
+             <div className="w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center mx-auto border border-blue-100">
+                <UserIcon className="text-[#004499] h-10 w-10" />
+             </div>
+             <div className="space-y-2">
+                <h2 className="text-3xl font-black text-slate-900">Personal Loan Lead</h2>
+                <p className="text-slate-500 font-medium">Initiate a new retail personal credit journey.</p>
+             </div>
+             <Link href="/leads/pl/new">
+                <Button className="bg-[#004499] hover:bg-[#003377] h-14 px-12 text-lg font-black uppercase tracking-widest shadow-xl shadow-blue-100">
+                   Launch PL Wizard
+                </Button>
+             </Link>
+          </div>
         </TabsContent>
 
         <TabsContent value="utm" className="mt-0">

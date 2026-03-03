@@ -9,6 +9,7 @@ import AppLayout from "@/components/layout/app-layout";
 import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
 import LeadJourneyPage from "@/pages/lead-journey";
+import PlLeadJourneyPage from "@/pages/pl-lead-journey";
 import NotFound from "@/pages/not-found";
 
 // Protected Route Wrapper
@@ -34,6 +35,9 @@ function Router() {
       </Route>
       <Route path="/leads/new">
         <ProtectedRoute component={LeadJourneyPage} />
+      </Route>
+      <Route path="/leads/pl/new">
+        <ProtectedRoute component={PlLeadJourneyPage} />
       </Route>
 
       <Route path="/">

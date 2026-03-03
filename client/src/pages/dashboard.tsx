@@ -1,9 +1,9 @@
-import { Link } from "wouter";
 import { useState } from "react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MOCK_LEADS } from "@/lib/mock-data";
-import { PlusCircle, Search, Filter, Smartphone, ChevronRight, Link as LinkIcon, Mail, Copy, Plus, Trash2, CheckCircle2 } from "lucide-react";
+import { PlusCircle, Search, Filter, Smartphone, ChevronRight, Link as LinkIcon, Mail, Copy, Plus, Trash2, CheckCircle2, Briefcase, User as UserIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -68,103 +68,119 @@ export default function DashboardPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <Tabs defaultValue="leads" className="w-full">
         <TabsList className="grid w-full max-w-md grid-cols-2 mb-8 bg-slate-100 p-1">
-          <TabsTrigger value="leads" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Create New Lead</TabsTrigger>
-          <TabsTrigger value="utm" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">Create UTM Link</TabsTrigger>
+          <TabsTrigger value="leads" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Lead Dashboard</TabsTrigger>
+          <TabsTrigger value="utm" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Marketing Tools</TabsTrigger>
         </TabsList>
 
         <TabsContent value="leads" className="space-y-8 mt-0">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
-              <h1 className="text-3xl font-heading font-bold text-slate-900">Lead Dashboard</h1>
-              <p className="text-slate-500 mt-1">Manage your active leads and initiate new applications.</p>
+              <h1 className="text-3xl font-heading font-bold text-slate-900">Sales Overview</h1>
+              <p className="text-slate-500 mt-1 italic">Track performance and initiate new applications.</p>
             </div>
-            <Link href="/leads/new">
-              <Button className="bg-[#004499] hover:bg-[#003377] shadow-md h-11 px-6 text-base">
-                <PlusCircle className="mr-2 h-5 w-5" />
-                Create New Lead
-              </Button>
-            </Link>
+            <div className="flex gap-3">
+              <Link href="/leads/pl/new">
+                <Button className="bg-[#E11D48] hover:bg-[#BE123C] shadow-lg shadow-rose-100 h-12 px-6 text-base font-bold group">
+                  <UserIcon className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
+                  Create PL Lead
+                </Button>
+              </Link>
+              <Link href="/leads/new">
+                <Button className="bg-[#004499] hover:bg-[#003377] shadow-lg shadow-blue-100 h-12 px-6 text-base font-bold group">
+                  <Briefcase className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
+                  Create BL Lead
+                </Button>
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="border-l-4 border-l-[#004499] shadow-sm">
+            <Card className="border-l-4 border-l-[#004499] shadow-sm hover:shadow-md transition-shadow">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-500">Active Leads</CardTitle>
+                <CardTitle className="text-xs font-bold text-slate-400 uppercase tracking-widest">Active Leads</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-slate-900">12</div>
-                <p className="text-xs text-slate-500 mt-1">4 pending action</p>
+                <div className="text-3xl font-black text-slate-900 tracking-tight">12</div>
+                <div className="flex items-center text-xs text-amber-600 font-semibold mt-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mr-2 animate-pulse" />
+                  4 require attention
+                </div>
               </CardContent>
             </Card>
-            <Card className="border-l-4 border-l-emerald-500 shadow-sm">
+            <Card className="border-l-4 border-l-emerald-500 shadow-sm hover:shadow-md transition-shadow">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-500">Disbursed MTD</CardTitle>
+                <CardTitle className="text-xs font-bold text-slate-400 uppercase tracking-widest">Disbursed MTD</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-slate-900">₹ 45.2L</div>
-                <p className="text-xs text-slate-500 mt-1">+12% vs last month</p>
+                <div className="text-3xl font-black text-slate-900 tracking-tight">₹ 45.2L</div>
+                <div className="flex items-center text-xs text-emerald-600 font-semibold mt-2">
+                  <Plus className="w-3 h-3 mr-1" />
+                  12% increase
+                </div>
               </CardContent>
             </Card>
-            <Card className="border-l-4 border-l-amber-500 shadow-sm">
+            <Card className="border-l-4 border-l-rose-500 shadow-sm hover:shadow-md transition-shadow">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-500">Pending Consent</CardTitle>
+                <CardTitle className="text-xs font-bold text-slate-400 uppercase tracking-widest">Personal Loans</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-slate-900">3</div>
-                <p className="text-xs text-slate-500 mt-1">Require customer action</p>
+                <div className="text-3xl font-black text-slate-900 tracking-tight">8</div>
+                <div className="flex items-center text-xs text-slate-500 font-semibold mt-2">
+                  Target: 15 / month
+                </div>
               </CardContent>
             </Card>
           </div>
 
-          <div className="flex items-center gap-4 bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+          <div className="flex items-center gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input placeholder="Search by name, mobile, or PAN..." className="pl-9 border-slate-200 bg-slate-50" />
+              <Input placeholder="Search by name, mobile, or PAN..." className="pl-9 border-slate-200 bg-slate-50 h-11 focus:bg-white transition-colors" />
             </div>
-            <Button variant="outline" className="text-slate-600 border-slate-200">
+            <Button variant="outline" className="text-slate-600 border-slate-200 h-11 px-5">
               <Filter className="mr-2 h-4 w-4" />
-              Filters
+              Advanced Filters
             </Button>
           </div>
 
-          <Card className="shadow-sm overflow-hidden border-slate-200">
+          <Card className="shadow-xl overflow-hidden border-slate-200 rounded-xl">
             <Table>
-              <TableHeader className="bg-slate-50">
-                <TableRow>
-                  <TableHead className="font-semibold text-slate-700">Lead Details</TableHead>
-                  <TableHead className="font-semibold text-slate-700">PAN</TableHead>
-                  <TableHead className="font-semibold text-slate-700">Stage</TableHead>
-                  <TableHead className="font-semibold text-slate-700">Status</TableHead>
-                  <TableHead className="font-semibold text-slate-700">Created</TableHead>
-                  <TableHead className="text-right font-semibold text-slate-700">Action</TableHead>
+              <TableHeader className="bg-slate-50/80 backdrop-blur-sm">
+                <TableRow className="hover:bg-transparent border-slate-100">
+                  <TableHead className="font-bold text-slate-500 uppercase text-[10px] tracking-widest py-4">Lead Details</TableHead>
+                  <TableHead className="font-bold text-slate-500 uppercase text-[10px] tracking-widest">PAN</TableHead>
+                  <TableHead className="font-bold text-slate-500 uppercase text-[10px] tracking-widest">Stage</TableHead>
+                  <TableHead className="font-bold text-slate-500 uppercase text-[10px] tracking-widest">Status</TableHead>
+                  <TableHead className="font-bold text-slate-500 uppercase text-[10px] tracking-widest">Created</TableHead>
+                  <TableHead className="text-right font-bold text-slate-500 uppercase text-[10px] tracking-widest pr-6">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {MOCK_LEADS.map((lead) => (
-                  <TableRow key={lead.id} className="hover:bg-slate-50/50 transition-colors">
-                    <TableCell>
+                  <TableRow key={lead.id} className="hover:bg-slate-50/50 transition-colors border-slate-50 group">
+                    <TableCell className="py-4">
                       <div className="flex flex-col">
-                        <span className="font-medium text-slate-900">{lead.name}</span>
-                        <div className="flex items-center text-xs text-slate-500 mt-1">
+                        <span className="font-bold text-slate-900 group-hover:text-[#004499] transition-colors">{lead.name}</span>
+                        <div className="flex items-center text-[11px] text-slate-400 mt-1 font-medium">
                           <Smartphone className="h-3 w-3 mr-1" />
                           {lead.mobile}
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="font-mono text-slate-600 text-sm">{lead.pan}</TableCell>
+                    <TableCell className="font-mono text-slate-600 text-xs font-medium">{lead.pan}</TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 font-normal">
+                      <Badge variant="outline" className="bg-blue-50/50 text-[#004499] border-blue-100 font-bold text-[10px] uppercase tracking-tighter px-2">
                         {lead.stage}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm text-slate-600">{lead.subStage}</span>
+                      <span className="text-xs font-semibold text-slate-600">{lead.subStage}</span>
                     </TableCell>
-                    <TableCell className="text-slate-500 text-sm">{new Date(lead.createdAt).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="sm" className="text-[#004499] hover:text-[#003377] hover:bg-blue-50">
-                        View
-                        <ChevronRight className="ml-1 h-4 w-4" />
+                    <TableCell className="text-slate-400 text-[11px] font-medium">{new Date(lead.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-right pr-6">
+                      <Button variant="ghost" size="sm" className="text-[#004499] hover:text-white hover:bg-[#004499] rounded-lg h-8">
+                        View Details
+                        <ChevronRight className="ml-1 h-3.5 w-3.5" />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -177,51 +193,52 @@ export default function DashboardPage() {
         <TabsContent value="utm" className="mt-0">
           <div className="max-w-2xl mx-auto space-y-6">
             <div className="mb-8">
-              <h1 className="text-3xl font-heading font-bold text-slate-900">UTM Link Creation</h1>
-              <p className="text-slate-500 mt-1">Generate trackable marketing links for lead acquisition.</p>
+              <h1 className="text-3xl font-heading font-bold text-slate-900">UTM Link Generator</h1>
+              <p className="text-slate-500 mt-1 italic text-sm">Create high-conversion tracking links for digital acquisition.</p>
             </div>
 
-            <Card className="shadow-md border-slate-200">
-              <CardContent className="pt-6 space-y-4">
+            <Card className="shadow-2xl border-slate-200/60 overflow-hidden rounded-2xl relative">
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-600 to-indigo-500" />
+              <CardContent className="pt-8 space-y-6">
                 <div className="space-y-2">
-                  <Label>Base URL</Label>
-                  <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="test.com" className="bg-slate-50 border-slate-200" />
+                  <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Base URL</Label>
+                  <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="test.com" className="bg-slate-50 border-slate-200 h-11 focus:bg-white transition-all" />
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label>utm_medium</Label>
-                    <Input value={utmMedium} onChange={(e) => setUtmMedium(e.target.value)} placeholder="google" className="bg-slate-50 border-slate-200" />
+                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">utm_medium</Label>
+                    <Input value={utmMedium} onChange={(e) => setUtmMedium(e.target.value)} placeholder="google" className="bg-slate-50 border-slate-200 h-11 focus:bg-white transition-all" />
                   </div>
                   <div className="space-y-2">
-                    <Label>dsa_code</Label>
-                    <Input value={dsaCode} onChange={(e) => setDsaCode(e.target.value)} placeholder="123" className="bg-slate-50 border-slate-200" />
+                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">dsa_code</Label>
+                    <Input value={dsaCode} onChange={(e) => setDsaCode(e.target.value)} placeholder="123" className="bg-slate-50 border-slate-200 h-11 focus:bg-white transition-all" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>reference_no</Label>
-                  <Input value={refNo} onChange={(e) => setRefNo(e.target.value)} placeholder="abc" className="bg-slate-50 border-slate-200" />
+                  <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">reference_no</Label>
+                  <Input value={refNo} onChange={(e) => setRefNo(e.target.value)} placeholder="abc" className="bg-slate-50 border-slate-200 h-11 focus:bg-white transition-all" />
                 </div>
 
                 {extraParams.length > 0 && (
                   <div className="space-y-3 pt-4 border-t border-slate-100">
-                    <Label className="text-xs font-semibold uppercase text-slate-400 tracking-wider">Extra Parameters</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] mb-4 block">Custom Query Parameters</Label>
                     {extraParams.map((param, index) => (
-                      <div key={index} className="flex gap-2 items-center animate-in slide-in-from-left-2 duration-200">
+                      <div key={index} className="flex gap-3 items-center animate-in slide-in-from-left-4 duration-300">
                         <Input 
                           placeholder="Key" 
                           value={param.key} 
                           onChange={(e) => updateParam(index, 'key', e.target.value)} 
-                          className="flex-1 bg-slate-50 border-slate-200 h-9"
+                          className="flex-1 bg-slate-50 border-slate-200 h-10 text-xs font-mono"
                         />
                         <Input 
                           placeholder="Value" 
                           value={param.value} 
                           onChange={(e) => updateParam(index, 'value', e.target.value)} 
-                          className="flex-1 bg-slate-50 border-slate-200 h-9"
+                          className="flex-1 bg-slate-50 border-slate-200 h-10 text-xs font-mono"
                         />
-                        <Button variant="ghost" size="icon" onClick={() => removeParam(index)} className="text-red-400 hover:text-red-600 hover:bg-red-50">
+                        <Button variant="ghost" size="icon" onClick={() => removeParam(index)} className="text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg">
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -229,39 +246,40 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                <div className="flex pt-2">
-                  <Button variant="outline" size="sm" onClick={addParam} className="text-[#004499] border-[#004499]/20 hover:bg-blue-50">
+                <div className="flex justify-center">
+                  <Button variant="ghost" size="sm" onClick={addParam} className="text-[#004499] hover:bg-blue-50 font-bold text-xs uppercase tracking-widest">
                     <Plus className="mr-2 h-4 w-4" />
-                    Add Field
+                    Append Custom Parameter
                   </Button>
                 </div>
 
-                <Button onClick={generateUtm} className="w-full bg-[#004499] hover:bg-[#003377] h-11 mt-6 shadow-md">
-                  Generate UTM Link
+                <Button onClick={generateUtm} className="w-full bg-[#004499] hover:bg-[#003377] h-12 mt-4 shadow-xl shadow-blue-100 text-base font-bold uppercase tracking-widest">
+                  Generate Secure UTM Link
                 </Button>
               </CardContent>
             </Card>
 
             {generatedLink && (
-              <Card className="bg-emerald-50 border-emerald-100 animate-in zoom-in-95 duration-300">
-                <CardContent className="p-6 space-y-4">
+              <Card className="bg-emerald-50 border-emerald-100 shadow-xl animate-in zoom-in-95 duration-500 rounded-2xl overflow-hidden relative">
+                <div className="absolute top-0 left-0 w-full h-1 bg-emerald-400" />
+                <CardContent className="p-8 space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest flex items-center gap-2">
+                    <span className="text-[10px] font-black text-emerald-700 uppercase tracking-[0.25em] flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4" />
-                      Generated Link
+                      Encrypted Tracking Link
                     </span>
                   </div>
-                  <div className="p-4 bg-white rounded-md border border-emerald-200 break-all font-mono text-sm text-slate-700 shadow-inner">
+                  <div className="p-5 bg-white rounded-xl border border-emerald-100 break-all font-mono text-[13px] text-slate-700 shadow-inner leading-relaxed">
                     {generatedLink}
                   </div>
-                  <div className="flex gap-3 pt-2">
-                    <Button onClick={copyToClipboard} variant="outline" className="flex-1 border-emerald-200 text-emerald-700 hover:bg-emerald-100/50">
+                  <div className="flex gap-4 pt-2">
+                    <Button onClick={copyToClipboard} variant="outline" className="flex-1 border-emerald-200 text-emerald-700 hover:bg-emerald-100/50 h-12 font-bold uppercase text-xs tracking-widest">
                       <Copy className="mr-2 h-4 w-4" />
-                      Copy Link
+                      Copy to Clipboard
                     </Button>
-                    <Button onClick={sendEmail} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white">
+                    <Button onClick={sendEmail} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white h-12 font-bold uppercase text-xs tracking-widest shadow-lg shadow-emerald-100">
                       <Mail className="mr-2 h-4 w-4" />
-                      Send to Email
+                      Email Link
                     </Button>
                   </div>
                 </CardContent>

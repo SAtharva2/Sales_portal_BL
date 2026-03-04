@@ -66,25 +66,12 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex justify-end">
-        <Button 
-          variant="ghost" 
-          onClick={() => {
-            const el = document.querySelector('[value="leads"]') as HTMLButtonElement;
-            if (el) el.click();
-          }} 
-          className="text-[#004499] font-bold text-xs uppercase tracking-widest hover:bg-blue-50"
-        >
-          <Search className="mr-2 h-4 w-4" />
-          Lead Database
-        </Button>
-      </div>
-      <Tabs defaultValue="utm" className="w-full">
-        <TabsList className="grid w-full max-w-lg grid-cols-3 mb-8 bg-slate-100 p-1">
-          <TabsTrigger value="utm" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Marketing Tools</TabsTrigger>
-          <TabsTrigger value="create-bl" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Create BL Lead</TabsTrigger>
-          <TabsTrigger value="create-pl" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Create PL Lead</TabsTrigger>
-          <TabsTrigger value="leads" className="hidden">Lead Dashboard</TabsTrigger>
+      <Tabs defaultValue="leads" className="w-full">
+        <TabsList className="grid w-full max-w-lg grid-cols-4 mb-8 bg-slate-100 p-1">
+          <TabsTrigger value="leads" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Lead Dashboard</TabsTrigger>
+          <TabsTrigger value="create-bl" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">BL Lead</TabsTrigger>
+          <TabsTrigger value="create-pl" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">PL Lead</TabsTrigger>
+          <TabsTrigger value="utm" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Link Generation</TabsTrigger>
         </TabsList>
 
         <TabsContent value="leads" className="space-y-8 mt-0">
@@ -233,8 +220,8 @@ export default function DashboardPage() {
 
         <TabsContent value="utm" className="mt-0">
           <div className="max-w-2xl mx-auto space-y-6">
-            <div className="mb-8">
-              <h1 className="text-3xl font-heading font-bold text-slate-900">UTM Link Generator</h1>
+            <div className="mb-8 text-center">
+              <h1 className="text-3xl font-heading font-bold text-slate-900">Link Generation</h1>
               <p className="text-slate-500 mt-1 italic text-sm">Create high-conversion tracking links for digital acquisition.</p>
             </div>
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MOCK_LEADS } from "@/lib/mock-data";
@@ -66,12 +66,25 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      <Tabs defaultValue="leads" className="w-full">
+      <div className="flex justify-end">
+        <Button 
+          variant="ghost" 
+          onClick={() => {
+            const el = document.querySelector('[value="leads"]') as HTMLButtonElement;
+            if (el) el.click();
+          }} 
+          className="text-[#004499] font-bold text-xs uppercase tracking-widest hover:bg-blue-50"
+        >
+          <Search className="mr-2 h-4 w-4" />
+          Lead Database
+        </Button>
+      </div>
+      <Tabs defaultValue="utm" className="w-full">
         <TabsList className="grid w-full max-w-lg grid-cols-3 mb-8 bg-slate-100 p-1">
-          <TabsTrigger value="leads" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Lead Dashboard</TabsTrigger>
+          <TabsTrigger value="utm" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Marketing Tools</TabsTrigger>
           <TabsTrigger value="create-bl" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Create BL Lead</TabsTrigger>
           <TabsTrigger value="create-pl" className="data-[state=active]:bg-white data-[state=active]:shadow-sm text-xs font-semibold uppercase tracking-wider">Create PL Lead</TabsTrigger>
-          <TabsTrigger value="utm" className="hidden">Marketing Tools</TabsTrigger>
+          <TabsTrigger value="leads" className="hidden">Lead Dashboard</TabsTrigger>
         </TabsList>
 
         <TabsContent value="leads" className="space-y-8 mt-0">
@@ -81,9 +94,9 @@ export default function DashboardPage() {
               <p className="text-slate-500 mt-1 italic">Track performance and initiate new applications.</p>
             </div>
             <div className="flex gap-3">
-               <Button variant="outline" onClick={() => setBaseUrl(baseUrl === "test.com" ? "marketing.nbfc.com" : "test.com")} className="border-slate-200 h-12 px-6 text-sm font-bold">
-                  <LinkIcon className="mr-2 h-4 w-4" />
-                  Marketing Tools
+               <Button variant="outline" onClick={() => setLocation("/dashboard")} className="border-slate-200 h-12 px-6 text-sm font-bold">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  View All Leads
                </Button>
             </div>
           </div>

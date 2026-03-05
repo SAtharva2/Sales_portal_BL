@@ -50,6 +50,8 @@ export default function PlLeadJourneyPage() {
   const [mobile, setMobile] = useState("");
   const [error, setError] = useState("");
   const [randomDays, setRandomDays] = useState(0);
+  const [emiError, setEmiError] = useState<string | null>(null);
+  const [maxEmi, setMaxEmi] = useState(0);
   const [formData, setFormData] = useState<any>({
     pan: "ABCDE1234F",
     name: "Vikram Malhotra",
@@ -72,6 +74,12 @@ export default function PlLeadJourneyPage() {
 
   // Calculate progress percentage
   const progressPercentage = Math.round(((currentStepId - 1) / (steps.length - 1)) * 100);
+
+  const calculateEMI = (p: number, n: number) => {
+    const r = 20 / 12 / 100; // 20% annual interest
+    const emi = p * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    return Math.round(emi);
+  };
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -151,7 +159,8 @@ export default function PlLeadJourneyPage() {
     } else if (color === "blue" || color === "green") {
       const amount = Math.floor(Math.random() * (10000000 - 50000 + 1)) + 50000;
       setOfferAmount(amount);
-      setSelectedOfferRange([50000]);
+      setSelectedOfferRange([amount]);
+      setMaxEmi(calculateEMI(amount, 12));
       setCurrentStepId(3);
       setStage("offer");
     }
@@ -671,7 +680,15 @@ export default function PlLeadJourneyPage() {
                       </div>
                       <Slider 
                         value={selectedOfferRange} 
-                        onValueChange={setSelectedOfferRange}
+                        onValueChange={(val) => {
+                          const nextEmi = calculateEMI(val[0], 12);
+                          if (nextEmi > maxEmi) {
+                            setEmiError(`EMI amount can't exceed ${formatCurrency(maxEmi)}`);
+                          } else {
+                            setEmiError(null);
+                            setSelectedOfferRange(val);
+                          }
+                        }}
                         min={50000} 
                         max={offerAmount} 
                         step={5000}
@@ -682,6 +699,13 @@ export default function PlLeadJourneyPage() {
                         <span>Approved Max: {formatCurrency(offerAmount)}</span>
                       </div>
                     </div>
+
+                    {emiError && (
+                      <div className="bg-rose-50 border border-rose-100 p-4 rounded-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+                        <AlertCircle className="h-5 w-5 text-rose-600" />
+                        <p className="text-sm font-bold text-rose-700">{emiError}</p>
+                      </div>
+                    )}
 
                     {/* Real-time Fees Preview for PL */}
                     <div className="pt-6 border-t border-slate-100 space-y-6">
@@ -719,8 +743,13 @@ export default function PlLeadJourneyPage() {
                       onClick={() => {
                         setCurrentStepId(4);
                         setStage("bank_initiate");
-                        confetti();
+                        confetti({
+                          particleCount: 150,
+                          spread: 70,
+                          origin: { y: 0 }
+                        });
                       }}
+                      disabled={!!emiError}
                       className="w-full h-16 bg-[#004499] hover:bg-[#003377] text-lg font-black uppercase tracking-widest shadow-2xl shadow-blue-100 group"
                     >
                       Proceed to Bank Verification

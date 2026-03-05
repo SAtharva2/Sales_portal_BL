@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
-import { PartyPopper, ExternalLink, Calculator, Calendar, Banknote } from "lucide-react";
+import { PartyPopper, ExternalLink, Calculator, Calendar, Banknote, AlertCircle } from "lucide-react";
 import confetti from "canvas-confetti";
 
 interface OfferDisplayProps {
@@ -14,6 +14,8 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
   const [tenure, setTenure] = useState([12]);
   const [showFinalOffer, setShowFinalOffer] = useState(false);
   const [breFlag, setBreFlag] = useState(true);
+  const [maxEmi, setMaxEmi] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -23,16 +25,41 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
     }).format(val);
   };
 
+  const calculateEMI = (p: number, n: number) => {
+    const r = 20 / 12 / 100; // 20% annual interest as per prompt example
+    const emi = p * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    return Math.round(emi);
+  };
+
+    const initialEmi = calculateEMI(7600000, 12);
+    setMaxEmi(initialEmi);
+  }, []);
+
   const processingFee = amount[0] * 0.02;
   const gst = processingFee * 0.18;
   const stampDuty = 500;
   const docCharges = 3540;
   const finalDisbursement = amount[0] - (processingFee + gst + stampDuty + docCharges);
+  const currentEmi = calculateEMI(amount[0], tenure[0]);
 
-  const calculateEMI = (p: number, n: number) => {
-    const r = 12 / 12 / 100; // Mock 12% annual interest
-    const emi = p * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
-    return Math.round(emi);
+  const handleAmountChange = (val: number[]) => {
+    const nextEmi = calculateEMI(val[0], tenure[0]);
+    if (nextEmi > maxEmi) {
+      setError(`EMI amount can't exceed ${formatCurrency(maxEmi)}`);
+    } else {
+      setError(null);
+      setAmount(val);
+    }
+  };
+
+  const handleTenureChange = (val: number[]) => {
+    const nextEmi = calculateEMI(amount[0], val[0]);
+    if (nextEmi > maxEmi) {
+      setError(`EMI amount can't exceed ${formatCurrency(maxEmi)}`);
+    } else {
+      setError(null);
+      setTenure(val);
+    }
   };
 
   const handleGenerateOffer = () => {
@@ -40,7 +67,7 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
     confetti({
       particleCount: 150,
       spread: 70,
-      origin: { y: 0.6 },
+      origin: { y: 0 }, // Top of screen
       colors: ['#004499', '#fbbf24', '#10b981']
     });
   };
@@ -123,7 +150,7 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
             </div>
             <Slider
               value={amount}
-              onValueChange={setAmount}
+              onValueChange={handleAmountChange}
               min={100000}
               max={10000000}
               step={10000}
@@ -148,7 +175,7 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
             </div>
             <Slider
               value={tenure}
-              onValueChange={setTenure}
+              onValueChange={handleTenureChange}
               min={12}
               max={60}
               step={6}
@@ -159,6 +186,13 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
               <span>60 Months (6m Steps)</span>
             </div>
           </div>
+
+          {error && (
+            <div className="bg-rose-50 border border-rose-100 p-4 rounded-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+              <AlertCircle className="h-5 w-5 text-rose-600" />
+              <p className="text-sm font-bold text-rose-700">{error}</p>
+            </div>
+          )}
 
           {/* Real-time Fees Preview */}
           <div className="pt-6 border-t border-slate-100 space-y-6">
@@ -202,7 +236,7 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
                 </div>
               </div>
               <div className="text-3xl font-black text-slate-900">
-                {formatCurrency(calculateEMI(amount[0], tenure[0]))}
+                {formatCurrency(currentEmi)}
                 <span className="text-xs font-medium text-slate-400 ml-1">/mo</span>
               </div>
             </div>
@@ -210,6 +244,7 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
 
           <Button 
             onClick={handleGenerateOffer}
+            disabled={!!error}
             className="w-full h-14 bg-[#004499] hover:bg-[#003377] text-lg font-bold shadow-lg shadow-blue-100 group transition-all"
           >
             Generate Offer

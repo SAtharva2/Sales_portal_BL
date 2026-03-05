@@ -73,6 +73,20 @@ export default function PlLeadJourneyPage() {
   // Calculate progress percentage
   const progressPercentage = Math.round(((currentStepId - 1) / (steps.length - 1)) * 100);
 
+  const formatCurrency = (val: number) => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    }).format(val);
+  };
+
+  const processingFee = selectedOfferRange[0] * 0.02;
+  const gst = processingFee * 0.18;
+  const stampDuty = 500;
+  const docCharges = 3540;
+  const finalDisbursement = selectedOfferRange[0] - (processingFee + gst + stampDuty + docCharges);
+
   const handleMobileSubmit = () => {
     if (!/^\d{10}$/.test(mobile)) {
       setError("Please enter a valid 10-digit mobile number");
@@ -135,20 +149,12 @@ export default function PlLeadJourneyPage() {
       setCurrentStepId(4);
       setStage("bank_initiate");
     } else if (color === "blue" || color === "green") {
-      const amount = Math.floor(Math.random() * (500000 - 50000 + 1)) + 50000;
+      const amount = Math.floor(Math.random() * (10000000 - 50000 + 1)) + 50000;
       setOfferAmount(amount);
       setSelectedOfferRange([50000]);
       setCurrentStepId(3);
       setStage("offer");
     }
-  };
-
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 0
-    }).format(val);
   };
 
   return (
@@ -170,7 +176,7 @@ export default function PlLeadJourneyPage() {
           <div className="flex items-center gap-3">
             <div className="text-right">
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Journey Progress</p>
-              <p className="text-sm font-black text-[#E11D48]">{progressPercentage}% Complete</p>
+              <p className="text-sm font-black text-[#004499]">{progressPercentage}% Complete</p>
             </div>
           </div>
         </div>
@@ -221,8 +227,8 @@ export default function PlLeadJourneyPage() {
           {stage === "basic" && (
             <div className="p-12 max-w-lg mx-auto space-y-8 animate-in slide-in-from-bottom-4 duration-500">
               <div className="text-center space-y-2">
-                <div className="w-16 h-16 bg-rose-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-rose-100">
-                  <Smartphone className="text-[#E11D48] h-8 w-8" />
+                <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-100">
+                  <Smartphone className="text-[#004499] h-8 w-8" />
                 </div>
                 <h2 className="text-2xl font-black text-slate-900 tracking-tight">Validate Mobile</h2>
                 <p className="text-slate-500 text-sm font-medium">Please enter the customer's 10-digit mobile number to begin.</p>
@@ -238,7 +244,7 @@ export default function PlLeadJourneyPage() {
                       onChange={(e) => setMobile(e.target.value)} 
                       placeholder="Enter 10 digit number" 
                       className={cn(
-                        "pl-10 text-lg h-14 font-black tracking-widest bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#E11D48]/20 transition-all",
+                        "pl-10 text-lg h-14 font-black tracking-widest bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#004499]/20 transition-all",
                         error && "border-rose-500 bg-rose-50"
                       )}
                       maxLength={10}
@@ -247,7 +253,7 @@ export default function PlLeadJourneyPage() {
                   {error && <p className="text-rose-500 text-xs font-bold mt-1 flex items-center gap-1 animate-pulse"><XCircle className="h-3 w-3" /> {error}</p>}
                 </div>
 
-                <Button onClick={handleMobileSubmit} className="w-full h-14 bg-[#E11D48] hover:bg-[#BE123C] text-lg font-black uppercase tracking-widest shadow-xl shadow-rose-100 mt-4 group">
+                <Button onClick={handleMobileSubmit} className="w-full h-14 bg-[#004499] hover:bg-[#003377] text-lg font-black uppercase tracking-widest shadow-xl shadow-blue-100 mt-4 group">
                   Continue
                   <ChevronRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
@@ -259,9 +265,9 @@ export default function PlLeadJourneyPage() {
           {stage === "loader" && (
             <div className="p-20 flex flex-col items-center justify-center space-y-6 animate-in fade-in duration-500">
               <div className="relative">
-                <div className="w-24 h-24 rounded-full border-4 border-slate-100 border-t-[#E11D48] animate-spin" />
+                <div className="w-24 h-24 rounded-full border-4 border-slate-100 border-t-[#004499] animate-spin" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Smartphone className="h-8 w-8 text-[#E11D48]/40" />
+                  <Smartphone className="h-8 w-8 text-[#004499]/40" />
                 </div>
               </div>
               <div className="text-center space-y-2">
@@ -355,7 +361,7 @@ export default function PlLeadJourneyPage() {
                 <Button onClick={() => setLocation("/dashboard")} variant="outline" className="border-slate-200 h-12 px-8 font-black uppercase tracking-widest text-xs">
                   Dashboard
                 </Button>
-                <Button onClick={() => setStage("basic")} className="bg-[#E11D48] h-12 px-8 font-black uppercase tracking-widest text-xs shadow-lg shadow-rose-100">
+                <Button onClick={() => setStage("basic")} className="bg-[#004499] h-12 px-8 font-black uppercase tracking-widest text-xs shadow-lg shadow-blue-100">
                   New Search
                 </Button>
               </div>
@@ -365,7 +371,7 @@ export default function PlLeadJourneyPage() {
           {/* New Application Form */}
           {stage === "new_form" && (
             <div className="p-10 space-y-8 animate-in slide-in-from-right-8 duration-500">
-              <div className="border-l-4 border-[#E11D48] pl-6 py-2">
+              <div className="border-l-4 border-[#004499] pl-6 py-2">
                 <h2 className="text-2xl font-black text-slate-900 tracking-tight">Lead Registration</h2>
                 <p className="text-slate-500 text-sm font-medium italic">Complete the verified profile for {mobile}.</p>
               </div>
@@ -487,8 +493,8 @@ export default function PlLeadJourneyPage() {
                 </div>
 
                 {formData.employment === "salaried" && (
-                  <div className="p-8 bg-rose-50/50 rounded-2xl border border-rose-100/50 space-y-6 animate-in slide-in-from-top-4 duration-500">
-                    <h4 className="text-[10px] font-black uppercase text-rose-500 tracking-[0.2em] flex items-center gap-2">
+                  <div className="p-8 bg-blue-50/50 rounded-2xl border border-blue-100/50 space-y-6 animate-in slide-in-from-top-4 duration-500">
+                    <h4 className="text-[10px] font-black uppercase text-[#004499] tracking-[0.2em] flex items-center gap-2">
                       <Briefcase className="h-3.5 w-3.5" /> Employment Specifics
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -539,7 +545,7 @@ export default function PlLeadJourneyPage() {
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full h-14 bg-[#E11D48] hover:bg-[#BE123C] text-lg font-black uppercase tracking-widest shadow-xl shadow-rose-100">
+                <Button type="submit" className="w-full h-14 bg-[#004499] hover:bg-[#003377] text-lg font-black uppercase tracking-widest shadow-xl shadow-blue-100">
                   Create Lead
                 </Button>
               </form>
@@ -550,9 +556,9 @@ export default function PlLeadJourneyPage() {
           {stage === "submitting" && (
             <div className="p-24 flex flex-col items-center justify-center space-y-8 animate-in zoom-in-95 duration-700">
               <div className="relative">
-                <div className="w-28 h-28 rounded-full border-4 border-slate-100 border-t-[#E11D48] animate-spin" />
+                <div className="w-28 h-28 rounded-full border-4 border-slate-100 border-t-[#004499] animate-spin" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <CheckCircle2 className="h-10 w-10 text-[#E11D48]/30" />
+                  <CheckCircle2 className="h-10 w-10 text-[#004499]/30" />
                 </div>
               </div>
               <div className="text-center space-y-3">
@@ -572,7 +578,7 @@ export default function PlLeadJourneyPage() {
                 <h2 className="text-3xl font-black text-slate-900 tracking-tight leading-none">Bureau Consent</h2>
                 <div className="p-5 bg-white border-2 border-slate-50 rounded-2xl shadow-sm">
                   <p className="text-slate-600 font-bold">
-                    We have sent a bureau consent request to <span className="text-[#E11D48] font-black">{mobile}</span>.
+                    We have sent a bureau consent request to <span className="text-[#004499] font-black">{mobile}</span>.
                   </p>
                   <p className="text-[10px] text-slate-400 mt-2 uppercase font-black tracking-widest italic">Waiting for customer response...</p>
                 </div>
@@ -645,7 +651,7 @@ export default function PlLeadJourneyPage() {
                     <PartyPopper className="text-emerald-600 h-8 w-8" />
                   </div>
                   <h2 className="text-3xl font-heading font-bold text-slate-900">Congratulations!</h2>
-                  <p className="text-slate-500 mt-2">Based on the business profile, the customer is eligible for a pre-approved offer.</p>
+                  <p className="text-slate-500 mt-2">Based on the profile, the customer is eligible for a pre-approved offer.</p>
                 </CardHeader>
 
                 <CardContent className="text-center pb-12">
@@ -674,6 +680,38 @@ export default function PlLeadJourneyPage() {
                       <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-tighter italic">
                         <span>Min: ₹50,000</span>
                         <span>Approved Max: {formatCurrency(offerAmount)}</span>
+                      </div>
+                    </div>
+
+                    {/* Real-time Fees Preview for PL */}
+                    <div className="pt-6 border-t border-slate-100 space-y-6">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1 text-left">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Processing Fee (2%)</p>
+                          <p className="text-sm font-bold text-slate-700">{formatCurrency(selectedOfferRange[0] * 0.02)}</p>
+                        </div>
+                        <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1 text-left">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">GST (18% on PF)</p>
+                          <p className="text-sm font-bold text-slate-700">{formatCurrency(selectedOfferRange[0] * 0.02 * 0.18)}</p>
+                        </div>
+                        <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1 text-left">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Stamp Duty</p>
+                          <p className="text-sm font-bold text-slate-700">{formatCurrency(500)}</p>
+                        </div>
+                        <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1 text-left">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Doc Charges</p>
+                          <p className="text-sm font-bold text-slate-700">{formatCurrency(3540)}</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-100 flex items-center justify-between">
+                        <div className="text-left">
+                          <p className="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Final Disbursement</p>
+                          <p className="text-[10px] text-emerald-600 italic">Net amount to bank account</p>
+                        </div>
+                        <div className="text-2xl font-black text-emerald-800">
+                          {formatCurrency(selectedOfferRange[0] - (selectedOfferRange[0] * 0.02 + selectedOfferRange[0] * 0.02 * 0.18 + 500 + 3540))}
+                        </div>
                       </div>
                     </div>
 
@@ -708,7 +746,7 @@ export default function PlLeadJourneyPage() {
                 <Button onClick={() => setLocation("/dashboard")} variant="outline" className="border-slate-200 h-14 px-10 font-black uppercase tracking-widest text-xs">
                   Dashboard
                 </Button>
-                <Button onClick={() => setStage("basic")} className="bg-[#E11D48] h-14 px-10 font-black uppercase tracking-widest text-xs shadow-xl shadow-rose-100">
+                <Button onClick={() => setStage("basic")} className="bg-[#004499] h-14 px-10 font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-100">
                   New Application
                 </Button>
               </div>
@@ -748,7 +786,7 @@ export default function PlLeadJourneyPage() {
           {stage === "bank_verification" && (
             <div className="p-24 text-center space-y-12 animate-in zoom-in-95 duration-700">
               <div className="space-y-4">
-                <div className="w-16 h-1 bg-[#E11D48] mx-auto rounded-full mb-8" />
+                <div className="w-16 h-1 bg-[#004499] mx-auto rounded-full mb-8" />
                 <h2 className="text-4xl font-black text-slate-900 tracking-tighter leading-tight">Ready for Verification</h2>
                 <p className="text-slate-500 font-bold italic uppercase text-xs tracking-widest">
                   Click the secure link to initiate bank verification

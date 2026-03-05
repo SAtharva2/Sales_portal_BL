@@ -10,7 +10,7 @@ interface OfferDisplayProps {
 }
 
 export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
-  const [amount, setAmount] = useState([100000]);
+  const [amount, setAmount] = useState([7600000]);
   const [tenure, setTenure] = useState([12]);
   const [showFinalOffer, setShowFinalOffer] = useState(false);
   const [breFlag, setBreFlag] = useState(true);
@@ -22,6 +22,12 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
       maximumFractionDigits: 0
     }).format(val);
   };
+
+  const processingFee = amount[0] * 0.02;
+  const gst = processingFee * 0.18;
+  const stampDuty = 500;
+  const docCharges = 3540;
+  const finalDisbursement = amount[0] - (processingFee + gst + stampDuty + docCharges);
 
   const calculateEMI = (p: number, n: number) => {
     const r = 12 / 12 / 100; // Mock 12% annual interest
@@ -119,13 +125,13 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
               value={amount}
               onValueChange={setAmount}
               min={100000}
-              max={500000}
-              step={1000}
+              max={10000000}
+              step={10000}
               className="py-4"
             />
             <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
               <span>Min: ₹1,00,000</span>
-              <span>Max: ₹5,00,000</span>
+              <span>Max: ₹1,00,00,000</span>
             </div>
           </div>
 
@@ -154,8 +160,37 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
             </div>
           </div>
 
-          {/* Real-time EMI Preview */}
-          <div className="pt-6 border-t border-slate-100">
+          {/* Real-time Fees Preview */}
+          <div className="pt-6 border-t border-slate-100 space-y-6">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Processing Fee (2%)</p>
+                <p className="text-sm font-bold text-slate-700">{formatCurrency(processingFee)}</p>
+              </div>
+              <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">GST (18% on PF)</p>
+                <p className="text-sm font-bold text-slate-700">{formatCurrency(gst)}</p>
+              </div>
+              <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Stamp Duty</p>
+                <p className="text-sm font-bold text-slate-700">{formatCurrency(stampDuty)}</p>
+              </div>
+              <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Doc Charges</p>
+                <p className="text-sm font-bold text-slate-700">{formatCurrency(docCharges)}</p>
+              </div>
+            </div>
+
+            <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-100 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Final Disbursement</p>
+                <p className="text-[10px] text-emerald-600 italic">Net amount to bank account</p>
+              </div>
+              <div className="text-2xl font-black text-emerald-800">
+                {formatCurrency(finalDisbursement)}
+              </div>
+            </div>
+
             <div className="bg-slate-50 rounded-xl p-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">

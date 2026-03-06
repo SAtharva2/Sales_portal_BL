@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/context/auth-context";
 import AppLayout from "@/components/layout/app-layout";
+import React from "react";
 
 import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
@@ -13,15 +14,22 @@ import PlLeadJourneyPage from "@/pages/pl-lead-journey";
 import NotFound from "@/pages/not-found";
 
 // Protected Route Wrapper
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
-  const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <Redirect to="/login" />;
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
   
-  return (
-    <AppLayout>
-      <Component />
-    </AppLayout>
-  );
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#004499]"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect to="/login" />;
+  }
+  
+  return <AppLayout>{children}</AppLayout>;
 }
 
 function Router() {
@@ -29,15 +37,22 @@ function Router() {
     <Switch>
       <Route path="/login" component={LoginPage} />
       
-      {/* Protected Routes */}
       <Route path="/dashboard">
-        <ProtectedRoute component={DashboardPage} />
+        <ProtectedRoute>
+          <DashboardPage />
+        </ProtectedRoute>
       </Route>
+      
       <Route path="/leads/new">
-        <ProtectedRoute component={LeadJourneyPage} />
+        <ProtectedRoute>
+          <LeadJourneyPage />
+        </ProtectedRoute>
       </Route>
+      
       <Route path="/leads/pl/new">
-        <ProtectedRoute component={PlLeadJourneyPage} />
+        <ProtectedRoute>
+          <PlLeadJourneyPage />
+        </ProtectedRoute>
       </Route>
 
       <Route path="/">

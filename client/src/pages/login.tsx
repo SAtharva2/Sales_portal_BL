@@ -1,32 +1,46 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/auth-context";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Lock, ShieldCheck, ChevronRight } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 import loginBg from "@/assets/login-bg.jpg";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, isAuthenticated, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
   const [email, setEmail] = useState("sales@nbfc.com");
   const [password, setPassword] = useState("password123");
   const [secureKey, setSecureKey] = useState("NBFC-SEC-8472-9103-KM92-X");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      setLocation("/dashboard");
+    }
+  }, [isAuthenticated, isLoading, setLocation]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    // Simulate API call
+    setIsLoggingIn(true);
     setTimeout(() => {
       login(email);
-      setIsLoading(false);
-    }, 1000);
+      setIsLoggingIn(false);
+    }, 800);
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#004499]"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex bg-slate-50">
-      {/* Left Side - Hero/Brand */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#004499]">
         <div className="absolute inset-0 bg-[#004499]/90 mix-blend-multiply z-10" />
         <img 
@@ -35,20 +49,22 @@ export default function LoginPage() {
           className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-50"
         />
         <div className="relative z-20 flex flex-col justify-between p-12 h-full text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded flex items-center justify-center border border-white/20">
-              <ShieldCheck className="text-white" />
+          <div>
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded flex items-center justify-center border border-white/20">
+                <ShieldCheck className="text-white" />
+              </div>
+              <span className="font-heading font-bold text-2xl tracking-tight">SalesAssure</span>
             </div>
-            <span className="font-heading font-bold text-2xl tracking-tight">SalesAssure</span>
-          </div>
-          
-          <div className="max-w-md">
-            <h1 className="font-heading text-4xl font-bold mb-6 leading-tight">
-              Secure Pre-Offer Journey Management
-            </h1>
-            <p className="text-blue-100 text-lg leading-relaxed">
-              Empowering sales teams to deliver faster turnarounds with bank-grade security and compliance.
-            </p>
+            
+            <div className="max-w-md">
+              <h1 className="font-heading text-4xl font-bold mb-6 leading-tight">
+                Secure Pre-Offer Journey Management
+              </h1>
+              <p className="text-blue-100 text-lg leading-relaxed">
+                Empowering sales teams to deliver faster turnarounds with bank-grade security and compliance.
+              </p>
+            </div>
           </div>
 
           <div className="text-sm text-blue-200">
@@ -57,7 +73,6 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Side - Login Form */}
       <div className="flex-1 flex items-center justify-center p-4 lg:p-8">
         <Card className="w-full max-w-md border-0 shadow-xl bg-white">
           <CardHeader className="space-y-1 pb-6">
@@ -115,9 +130,9 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 className="w-full h-11 bg-[#004499] hover:bg-[#003377] text-white font-medium transition-all shadow-md hover:shadow-lg mt-2"
-                disabled={isLoading}
+                disabled={isLoggingIn}
               >
-                {isLoading ? "Verifying..." : (
+                {isLoggingIn ? "Verifying..." : (
                   <span className="flex items-center gap-2">
                     <Lock size={16} /> Secure Login
                   </span>

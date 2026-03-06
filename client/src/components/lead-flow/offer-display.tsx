@@ -31,6 +31,7 @@ export default function OfferDisplay({ onComplete }: OfferDisplayProps) {
     return Math.round(emi);
   };
 
+  useEffect(() => {
     const initialEmi = calculateEMI(7600000, 12);
     setMaxEmi(initialEmi);
   }, []);

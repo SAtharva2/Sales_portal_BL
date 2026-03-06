@@ -26,7 +26,8 @@ import {
   ChevronRight,
   ExternalLink,
   PartyPopper,
-  Calculator
+  Calculator,
+  Banknote
 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,7 @@ export default function PlLeadJourneyPage() {
   });
   const [offerAmount, setOfferAmount] = useState(0);
   const [selectedOfferRange, setSelectedOfferRange] = useState([50000]);
+  const [selectedTenure, setSelectedTenure] = useState([12]);
   const [currentStepId, setCurrentStepId] = useState(1);
 
   // Calculate progress percentage
@@ -94,6 +96,7 @@ export default function PlLeadJourneyPage() {
   const stampDuty = 500;
   const docCharges = 3540;
   const finalDisbursement = selectedOfferRange[0] - (processingFee + gst + stampDuty + docCharges);
+  const currentEmi = calculateEMI(selectedOfferRange[0], selectedTenure[0]);
 
   const handleMobileSubmit = () => {
     if (!/^\d{10}$/.test(mobile)) {
@@ -157,12 +160,40 @@ export default function PlLeadJourneyPage() {
       setCurrentStepId(4);
       setStage("bank_initiate");
     } else if (color === "blue" || color === "green") {
-      const amount = Math.floor(Math.random() * (10000000 - 50000 + 1)) + 50000;
+      const amount = Math.floor(Math.random() * (1000000 - 100000 + 1)) + 100000;
       setOfferAmount(amount);
       setSelectedOfferRange([amount]);
+      setSelectedTenure([12]);
       setMaxEmi(calculateEMI(amount, 12));
       setCurrentStepId(3);
       setStage("offer");
+      
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0 },
+        colors: ['#004499', '#fbbf24', '#10b981']
+      });
+    }
+  };
+
+  const handleAmountChange = (val: number[]) => {
+    const nextEmi = calculateEMI(val[0], selectedTenure[0]);
+    if (nextEmi > maxEmi) {
+      setEmiError(`EMI amount can't exceed ${formatCurrency(maxEmi)}`);
+    } else {
+      setEmiError(null);
+      setSelectedOfferRange(val);
+    }
+  };
+
+  const handleTenureChange = (val: number[]) => {
+    const nextEmi = calculateEMI(selectedOfferRange[0], val[0]);
+    if (nextEmi > maxEmi) {
+      setEmiError(`EMI amount can't exceed ${formatCurrency(maxEmi)}`);
+    } else {
+      setEmiError(null);
+      setSelectedTenure(val);
     }
   };
 
@@ -503,59 +534,55 @@ export default function PlLeadJourneyPage() {
 
                 {formData.employment === "salaried" && (
                   <div className="p-8 bg-blue-50/50 rounded-2xl border border-blue-100/50 space-y-6 animate-in slide-in-from-top-4 duration-500">
-                    <h4 className="text-[10px] font-black uppercase text-[#004499] tracking-[0.2em] flex items-center gap-2">
-                      <Briefcase className="h-3.5 w-3.5" /> Employment Specifics
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <Label className="text-xs font-bold text-slate-600">Employee Name</Label>
-                        <Input value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} className="h-11 bg-white font-bold" required />
+                        <Label className="text-xs font-bold text-slate-600">Company Name</Label>
+                        <div className="relative">
+                          <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                          <Input 
+                            value={formData.company} 
+                            onChange={(e) => setFormData({ ...formData, company: e.target.value })} 
+                            className="pl-10 font-bold"
+                            placeholder="e.g. Google India"
+                          />
+                        </div>
                       </div>
                       <div className="space-y-2">
                         <Label className="text-xs font-bold text-slate-600">Total Income (Monthly)</Label>
-                        <Input type="number" value={formData.income} onChange={(e) => setFormData({ ...formData, income: e.target.value })} className="h-11 bg-white font-bold" required placeholder="> 30,000" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-slate-600">Total Experience</Label>
-                        <Input type="number" value={formData.experience} onChange={(e) => setFormData({ ...formData, experience: e.target.value })} className="h-11 bg-white font-bold" required placeholder="Months (e.g., 24)" />
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400">₹</span>
+                          <Input 
+                            type="number"
+                            value={formData.income} 
+                            onChange={(e) => setFormData({ ...formData, income: e.target.value })} 
+                            className="pl-8 font-bold"
+                            placeholder="Monthly Salary"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
                 )}
 
-                <div className="space-y-6 pt-4 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Communication Address</h4>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-600">Address Line 1</Label>
-                      <Input value={formData.address1} onChange={(e) => setFormData({ ...formData, address1: e.target.value })} className="h-11 font-bold" required />
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                    <MapPin className="h-5 w-5 text-[#004499]" />
+                    <h3 className="font-black text-slate-900 uppercase tracking-widest text-sm">Residential Address</h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="md:col-span-2 space-y-2">
+                      <Label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Address Line 1</Label>
+                      <Input value={formData.address1} onChange={(e) => setFormData({ ...formData, address1: e.target.value })} className="font-bold h-12" required />
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-slate-600">Pincode</Label>
-                        <Input 
-                          value={formData.pincode} 
-                          onChange={(e) => setFormData({ ...formData, pincode: e.target.value })} 
-                          onBlur={handlePincodeBlur}
-                          className="h-11 font-black tracking-widest" 
-                          required 
-                          maxLength={6}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-slate-400 uppercase tracking-widest">City</Label>
-                        <Input value={formData.city} readOnly className="h-11 bg-slate-100 font-bold" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-slate-400 uppercase tracking-widest">State</Label>
-                        <Input value={formData.state} readOnly className="h-11 bg-slate-100 font-bold" />
-                      </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Pincode</Label>
+                      <Input value={formData.pincode} onChange={(e) => setFormData({ ...formData, pincode: e.target.value })} onBlur={handlePincodeBlur} className="font-bold h-12" maxLength={6} required />
                     </div>
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full h-14 bg-[#004499] hover:bg-[#003377] text-lg font-black uppercase tracking-widest shadow-xl shadow-blue-100">
-                  Create Lead
+                <Button type="submit" className="w-full h-16 bg-[#004499] hover:bg-[#003377] text-lg font-black uppercase tracking-widest shadow-2xl shadow-blue-100">
+                  Create Lead Profile
                 </Button>
               </form>
             </div>
@@ -563,86 +590,73 @@ export default function PlLeadJourneyPage() {
 
           {/* Submitting Stage */}
           {stage === "submitting" && (
-            <div className="p-24 flex flex-col items-center justify-center space-y-8 animate-in zoom-in-95 duration-700">
-              <div className="relative">
-                <div className="w-28 h-28 rounded-full border-4 border-slate-100 border-t-[#004499] animate-spin" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <CheckCircle2 className="h-10 w-10 text-[#004499]/30" />
-                </div>
-              </div>
-              <div className="text-center space-y-3">
-                <h3 className="text-2xl font-black text-slate-900 tracking-tight">Submitting Profile</h3>
-                <p className="text-slate-500 font-medium italic animate-pulse">Checking bureau consent and initiating security check...</p>
+            <div className="p-20 flex flex-col items-center justify-center space-y-6">
+              <Loader2 className="h-16 w-16 text-[#004499] animate-spin" />
+              <div className="text-center">
+                <h3 className="text-2xl font-black text-slate-900 tracking-tight">Generating Application ID</h3>
+                <p className="text-slate-500 font-medium italic animate-pulse">Assigning lead to nearest branch...</p>
               </div>
             </div>
           )}
 
-          {/* Stage 2: Consent Simulation */}
+          {/* Consent Stage */}
           {stage === "consent" && (
-            <div className="p-16 max-w-xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-500">
+            <div className="p-12 max-w-2xl mx-auto space-y-10 animate-in fade-in duration-700">
               <div className="text-center space-y-4">
-                <div className="w-20 h-20 bg-emerald-50 rounded-3xl flex items-center justify-center mx-auto mb-2 border border-emerald-100 rotate-3">
-                  <Mail className="text-emerald-600 h-10 w-10" />
+                <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto border-4 border-white shadow-xl">
+                  <CheckCircle2 className="text-[#004499] h-10 w-10" />
                 </div>
-                <h2 className="text-3xl font-black text-slate-900 tracking-tight leading-none">Bureau Consent</h2>
-                <div className="p-5 bg-white border-2 border-slate-50 rounded-2xl shadow-sm">
-                  <p className="text-slate-600 font-bold">
-                    We have sent a bureau consent request to <span className="text-[#004499] font-black">{mobile}</span>.
+                <h2 className="text-3xl font-black text-slate-900 tracking-tight">Digital Consent</h2>
+                <p className="text-slate-500 font-medium">Lead ID: <span className="text-[#004499] font-bold">PL-2024-8892</span></p>
+              </div>
+
+              <div className="bg-slate-50 p-8 rounded-3xl border border-slate-100 space-y-6">
+                <p className="text-sm text-slate-600 leading-relaxed font-medium">
+                  I hereby authorize <span className="font-bold text-slate-900">SalesAssure NBFC</span> to fetch my credit information from CICs and perform KYC verification. I understand this will involve a hard pull on my credit report.
+                </p>
+                <div className="flex items-start gap-3 p-4 bg-blue-50/50 rounded-2xl border border-blue-100/50">
+                  <div className="mt-1"><AlertCircle className="h-4 w-4 text-[#004499]" /></div>
+                  <p className="text-xs text-[#004499] font-bold leading-normal italic">
+                    An OTP has been sent to the customer's mobile number {mobile} for verification.
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-2 uppercase font-black tracking-widest italic">Waiting for customer response...</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <Button 
-                  onClick={() => handleConsent(false)}
-                  variant="outline" 
-                  className="h-16 border-slate-200 text-rose-500 hover:bg-rose-50 hover:border-rose-500 font-black uppercase tracking-widest group"
-                >
-                  <XCircle className="mr-2 h-5 w-5 group-hover:rotate-90 transition-transform" />
-                  Reject
+              <div className="flex gap-4">
+                <Button onClick={() => handleConsent(false)} variant="outline" className="flex-1 h-14 border-slate-200 font-black text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all uppercase tracking-widest">
+                  Declined
                 </Button>
-                <Button 
-                  onClick={() => handleConsent(true)}
-                  className="h-16 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-widest shadow-xl shadow-emerald-100 group"
-                >
-                  <CheckCircle2 className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
-                  Approve
+                <Button onClick={() => handleConsent(true)} className="flex-1 h-14 bg-emerald-600 hover:bg-emerald-700 font-black uppercase tracking-widest shadow-xl shadow-emerald-100">
+                  OTP Verified
                 </Button>
               </div>
             </div>
           )}
 
-          {/* Stage 3: Offer Selection Simulator */}
+          {/* BRE Outcome Simulator */}
           {stage === "consent_approved" && (
-            <div className="p-16 max-w-2xl mx-auto space-y-12 animate-in zoom-in-95 duration-500">
-              <div className="text-center space-y-3">
-                <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-2 animate-bounce">
-                  <CheckCircle2 className="text-emerald-600 h-6 w-6" />
-                </div>
-                <h2 className="text-4xl font-black text-slate-900 tracking-tighter">Your offer is just a step away.</h2>
-                <p className="text-slate-500 font-medium uppercase text-xs tracking-[0.2em]">Select an outcome strategy to continue</p>
+            <div className="p-12 max-w-xl mx-auto space-y-8 animate-in zoom-in-95 duration-500">
+              <div className="text-center space-y-2 border-b border-slate-100 pb-8">
+                <h2 className="text-2xl font-black text-slate-900 tracking-tight">BRE Engine Simulation</h2>
+                <p className="text-slate-500 text-sm font-medium uppercase tracking-widest">Select Bureau Outcome</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-4">
                 {[
-                  { id: "blue", title: "Direct Offer", color: "bg-blue-600", shadow: "shadow-blue-100", label: "Blue Outcome" },
-                  { id: "green", title: "Verification Flow", color: "bg-emerald-600", shadow: "shadow-emerald-100", label: "Green Outcome" },
-                  { id: "yellow", title: "Instant Bank Check", color: "bg-amber-500", shadow: "shadow-amber-100", label: "Yellow Outcome" },
-                  { id: "red", title: "Policy Decline", color: "bg-rose-600", shadow: "shadow-rose-100", label: "Red Outcome" }
+                  { id: "red", title: "Hard Reject", desc: "Bureau score < 650", color: "bg-rose-500" },
+                  { id: "yellow", title: "Manual Review", desc: "Low-match / Income issues", color: "bg-amber-500" },
+                  { id: "blue", title: "Instant Approval", desc: "Excellent bureau profile", color: "bg-blue-500" },
+                  { id: "green", title: "Premium Offer", desc: "High-ticket pre-approved", color: "bg-emerald-500" }
                 ].map((opt) => (
                   <button 
                     key={opt.id}
                     onClick={() => handleOfferColor(opt.id)}
-                    className={cn(
-                      "p-8 rounded-3xl border-2 border-slate-50 shadow-sm transition-all hover:shadow-2xl hover:scale-[1.02] flex flex-col items-center gap-4 group",
-                      `hover:border-${opt.id}-500`
-                    )}
+                    className="flex items-center p-6 bg-white border-2 border-slate-100 rounded-2xl transition-all hover:border-[#004499] hover:shadow-xl text-left group"
                   >
-                    <div className={cn("w-14 h-14 rounded-2xl shadow-xl transition-transform group-hover:rotate-12", opt.color, opt.shadow)} />
-                    <div className="text-center">
-                      <p className="font-black text-slate-900 text-sm uppercase tracking-widest">{opt.title}</p>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 italic">{opt.label}</p>
+                    <div className={cn("w-4 h-12 rounded-full mr-6 group-hover:scale-y-110 transition-transform", opt.color)} />
+                    <div>
+                      <p className="font-black text-slate-900 text-lg uppercase tracking-tight">{opt.title}</p>
+                      <p className="text-sm text-slate-500 font-medium italic">{opt.desc}</p>
                     </div>
                   </button>
                 ))}
@@ -650,195 +664,177 @@ export default function PlLeadJourneyPage() {
             </div>
           )}
 
-          {/* Stage 4: Offer Display (Blue/Green) */}
+          {/* Final Offer Stage with Max EMI Validation */}
           {stage === "offer" && (
-            <div className="max-w-3xl mx-auto py-8 animate-in slide-in-from-bottom-10 duration-700">
-              <Card className="border-0 shadow-2xl overflow-hidden relative">
-                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-emerald-500" />
-                <CardHeader className="text-center pt-12 pb-6">
-                  <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <PartyPopper className="text-emerald-600 h-8 w-8" />
-                  </div>
-                  <h2 className="text-3xl font-heading font-bold text-slate-900">Congratulations!</h2>
-                  <p className="text-slate-500 mt-2">Based on the profile, the customer is eligible for a pre-approved offer.</p>
-                </CardHeader>
+            <div className="p-10 space-y-10 animate-in slide-in-from-bottom-8 duration-700">
+              <div className="text-center space-y-4">
+                <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border border-emerald-100">
+                  <CheckCircle2 className="h-3 w-3" /> Offer Unlocked
+                </div>
+                <h2 className="text-4xl font-black text-slate-900 tracking-tight">Instant Approval!</h2>
+                <p className="text-slate-500 font-medium italic">Adjust the plan to match the customer's monthly budget.</p>
+              </div>
 
-                <CardContent className="text-center pb-12">
-                  <div className="py-8 my-4 bg-slate-50 rounded-2xl border border-slate-100">
-                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-2">Approved Loan Amount</p>
-                    <div className="text-5xl font-bold text-[#004499]">
-                      {formatCurrency(offerAmount)}
-                    </div>
-                    <p className="text-xs text-slate-400 mt-4">*Subject to final verification</p>
-                  </div>
-
-                  <div className="max-w-md mx-auto space-y-8 mt-10">
-                    <div className="space-y-6">
-                      <div className="flex justify-between items-end">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-400">Custom Selection</Label>
-                        <span className="text-2xl font-black text-[#004499] bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">{formatCurrency(selectedOfferRange[0])}</span>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Configuration Panel */}
+                <div className="space-y-10 bg-slate-50 p-8 rounded-3xl border border-slate-100">
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <Banknote className="h-5 w-5 text-[#004499]" />
+                        <Label className="font-black text-slate-700 uppercase tracking-widest text-xs">Loan Amount</Label>
                       </div>
-                      <Slider 
-                        value={selectedOfferRange} 
-                        onValueChange={(val) => {
-                          const nextEmi = calculateEMI(val[0], 12);
-                          if (nextEmi > maxEmi) {
-                            setEmiError(`EMI amount can't exceed ${formatCurrency(maxEmi)}`);
-                          } else {
-                            setEmiError(null);
-                            setSelectedOfferRange(val);
-                          }
-                        }}
-                        min={50000} 
-                        max={offerAmount} 
-                        step={5000}
-                        className="py-4"
-                      />
-                      <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-tighter italic">
-                        <span>Min: ₹50,000</span>
-                        <span>Approved Max: {formatCurrency(offerAmount)}</span>
+                      <div className="text-2xl font-black text-[#004499] bg-white px-4 py-1 rounded-xl shadow-sm border border-slate-100">
+                        {formatCurrency(selectedOfferRange[0])}
                       </div>
                     </div>
+                    <Slider 
+                      value={selectedOfferRange} 
+                      onValueChange={handleAmountChange}
+                      max={offerAmount} 
+                      min={50000} 
+                      step={5000} 
+                      className="py-4"
+                    />
+                    <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      <span>Min: ₹50,000</span>
+                      <span>Approved: {formatCurrency(offerAmount)}</span>
+                    </div>
+                  </div>
 
-                    {emiError && (
-                      <div className="bg-rose-50 border border-rose-100 p-4 rounded-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
-                        <AlertCircle className="h-5 w-5 text-rose-600" />
-                        <p className="text-sm font-bold text-rose-700">{emiError}</p>
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <CalendarIcon className="h-5 w-5 text-[#004499]" />
+                        <Label className="font-black text-slate-700 uppercase tracking-widest text-xs">Tenure</Label>
                       </div>
-                    )}
-
-                    {/* Real-time Fees Preview for PL */}
-                    <div className="pt-6 border-t border-slate-100 space-y-6">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1 text-left">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Processing Fee (2%)</p>
-                          <p className="text-sm font-bold text-slate-700">{formatCurrency(selectedOfferRange[0] * 0.02)}</p>
-                        </div>
-                        <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1 text-left">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">GST (18% on PF)</p>
-                          <p className="text-sm font-bold text-slate-700">{formatCurrency(selectedOfferRange[0] * 0.02 * 0.18)}</p>
-                        </div>
-                        <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1 text-left">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Stamp Duty</p>
-                          <p className="text-sm font-bold text-slate-700">{formatCurrency(500)}</p>
-                        </div>
-                        <div className="p-3 bg-slate-50/50 rounded-lg border border-slate-100 space-y-1 text-left">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Doc Charges</p>
-                          <p className="text-sm font-bold text-slate-700">{formatCurrency(3540)}</p>
-                        </div>
-                      </div>
-
-                      <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-100 flex items-center justify-between">
-                        <div className="text-left">
-                          <p className="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Final Disbursement</p>
-                          <p className="text-[10px] text-emerald-600 italic">Net amount to bank account</p>
-                        </div>
-                        <div className="text-2xl font-black text-emerald-800">
-                          {formatCurrency(selectedOfferRange[0] - (selectedOfferRange[0] * 0.02 + selectedOfferRange[0] * 0.02 * 0.18 + 500 + 3540))}
-                        </div>
+                      <div className="text-2xl font-black text-[#004499] bg-white px-4 py-1 rounded-xl shadow-sm border border-slate-100">
+                        {selectedTenure[0]} <span className="text-xs text-slate-400">Mo</span>
                       </div>
                     </div>
-
-                    <Button 
-                      onClick={() => {
-                        setCurrentStepId(4);
-                        setStage("bank_initiate");
-                        confetti({
-                          particleCount: 150,
-                          spread: 70,
-                          origin: { y: 0 }
-                        });
-                      }}
-                      disabled={!!emiError}
-                      className="w-full h-16 bg-[#004499] hover:bg-[#003377] text-lg font-black uppercase tracking-widest shadow-2xl shadow-blue-100 group"
-                    >
-                      Proceed to Bank Verification
-                      <ChevronRight className="ml-2 h-6 w-6 group-hover:translate-x-1 transition-transform" />
-                    </Button>
+                    <Slider 
+                      value={selectedTenure} 
+                      onValueChange={handleTenureChange}
+                      max={60} 
+                      min={12} 
+                      step={6} 
+                      className="py-4"
+                    />
+                    <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      <span>12 Months</span>
+                      <span>60 Months</span>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
 
-          {/* Offer Rejected Stage (Red) */}
-          {stage === "offer_rejected" && (
-            <div className="p-20 text-center space-y-10 animate-in zoom-in-95 duration-500">
-              <div className="w-28 h-28 bg-rose-100 rounded-3xl flex items-center justify-center mx-auto shadow-inner border-2 border-rose-200 rotate-12">
-                <XCircle className="text-rose-600 h-14 w-14" />
-              </div>
-              <div className="space-y-3">
-                <h2 className="text-4xl font-black text-rose-600 tracking-tighter uppercase">Application Rejected</h2>
-                <p className="text-slate-500 font-bold max-w-sm mx-auto uppercase text-xs tracking-widest italic">Our automated bureau check has declined this application for policy reasons.</p>
-              </div>
-              <div className="flex justify-center gap-4">
-                <Button onClick={() => setLocation("/dashboard")} variant="outline" className="border-slate-200 h-14 px-10 font-black uppercase tracking-widest text-xs">
-                  Dashboard
-                </Button>
-                <Button onClick={() => setStage("basic")} className="bg-[#004499] h-14 px-10 font-black uppercase tracking-widest text-xs shadow-xl shadow-blue-100">
-                  New Application
-                </Button>
-              </div>
-            </div>
-          )}
+                  {emiError && (
+                    <div className="bg-rose-50 border border-rose-100 p-4 rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+                      <AlertCircle className="h-5 w-5 text-rose-600" />
+                      <p className="text-sm font-bold text-rose-700">{emiError}</p>
+                    </div>
+                  )}
+                </div>
 
-          {/* Stage 5: Bank Verification Initiate */}
-          {stage === "bank_initiate" && (
-            <div className="p-20 text-center space-y-10 animate-in slide-in-from-right-10 duration-500">
-              <div className="w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-2 border-2 border-indigo-100 relative">
-                <Building2 className="text-indigo-600 h-12 w-12" />
-                <div className="absolute -top-1 -right-1 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white shadow-lg border-4 border-white">
-                  <CheckCircle2 className="h-4 w-4" />
+                {/* Breakdown Panel */}
+                <div className="space-y-6">
+                  <div className="p-8 bg-[#004499] text-white rounded-3xl shadow-xl shadow-blue-100 space-y-6 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                      <Calculator size={120} />
+                    </div>
+                    <div className="relative z-10">
+                      <p className="text-xs font-black text-blue-200 uppercase tracking-widest mb-2">Estimated Monthly EMI</p>
+                      <div className="text-5xl font-black">{formatCurrency(currentEmi)}<span className="text-lg font-bold opacity-60">/mo</span></div>
+                      <div className="flex items-center gap-2 mt-4 text-[10px] font-bold text-blue-100 bg-blue-800/40 w-fit px-3 py-1 rounded-full border border-blue-700/50">
+                        <Clock className="h-3 w-3" /> FIXED INTEREST: 20% P.A.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Processing Fee</p>
+                      <p className="text-sm font-bold text-slate-700">{formatCurrency(processingFee)}</p>
+                    </div>
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">GST (18%)</p>
+                      <p className="text-sm font-bold text-slate-700">{formatCurrency(gst)}</p>
+                    </div>
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Stamp Duty</p>
+                      <p className="text-sm font-bold text-slate-700">{formatCurrency(stampDuty)}</p>
+                    </div>
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-1">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Doc Charges</p>
+                      <p className="text-sm font-bold text-slate-700">{formatCurrency(docCharges)}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-emerald-50 rounded-2xl p-6 border border-emerald-100 flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Net Disbursement</p>
+                      <p className="text-[10px] text-emerald-600 italic">Direct to customer's account</p>
+                    </div>
+                    <div className="text-2xl font-black text-emerald-800">
+                      {formatCurrency(finalDisbursement)}
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="space-y-4">
-                <h2 className="text-4xl font-black text-slate-900 tracking-tighter leading-tight">Initiate your bank verification.</h2>
-                <p className="text-slate-500 font-bold max-w-md mx-auto italic uppercase text-xs tracking-widest">
-                  Click the link below to securely connect your bank statement and complete the journey.
-                </p>
-              </div>
 
-              <div className="max-w-md mx-auto pt-6">
+              <div className="flex gap-4">
+                <Button onClick={() => setStage("offer_rejected")} variant="outline" className="h-16 flex-1 border-slate-200 font-black text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all uppercase tracking-widest text-xs">
+                  Offer Rejected
+                </Button>
                 <Button 
-                  onClick={() => setStage("bank_verification")}
-                  className="w-full h-16 bg-emerald-600 hover:bg-emerald-700 text-lg font-black uppercase tracking-widest shadow-2xl shadow-emerald-100 group"
+                  onClick={() => {
+                    setCurrentStepId(4);
+                    setStage("bank_initiate");
+                  }} 
+                  disabled={!!emiError}
+                  className="h-16 flex-1 bg-emerald-600 hover:bg-emerald-700 font-black uppercase tracking-widest shadow-2xl shadow-emerald-100 group"
                 >
-                  Start Bank Verification
-                  <ExternalLink className="ml-3 h-6 w-6 group-hover:scale-110 transition-transform" />
+                  Accept Instant Offer
+                  <ExternalLink className="ml-2 h-5 w-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </Button>
-                <p className="text-[10px] text-slate-400 mt-4 uppercase font-bold tracking-widest italic">Redirects to secure banking portal</p>
               </div>
             </div>
           )}
 
-          {/* Stage 5: Final Verification Link */}
-          {stage === "bank_verification" && (
-            <div className="p-24 text-center space-y-12 animate-in zoom-in-95 duration-700">
-              <div className="space-y-4">
-                <div className="w-16 h-1 bg-[#004499] mx-auto rounded-full mb-8" />
-                <h2 className="text-4xl font-black text-slate-900 tracking-tighter leading-tight">Ready for Verification</h2>
-                <p className="text-slate-500 font-bold italic uppercase text-xs tracking-widest">
-                  Click the secure link to initiate bank verification
-                </p>
+          {/* Offer Rejected Stage */}
+          {stage === "offer_rejected" && (
+            <div className="p-16 text-center space-y-8 animate-in fade-in duration-500">
+              <div className="w-24 h-24 bg-rose-100 rounded-full flex items-center justify-center mx-auto shadow-inner border border-rose-200">
+                <XCircle className="text-rose-600 h-12 w-12" />
               </div>
-
-              <div className="flex flex-col items-center gap-4">
-                <a 
-                  href="https://demo-verification.nbfc.com/secure-initiate" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-3 text-[#004499] font-black text-xl hover:underline group decoration-4 underline-offset-8"
-                >
-                  demo-verification.nbfc.com/secure-initiate
-                  <ExternalLink className="h-6 w-6 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                </a>
-                
-                <div className="mt-12 flex gap-4">
-                  <Button onClick={() => setLocation("/dashboard")} className="bg-slate-900 text-white h-14 px-10 font-black uppercase tracking-widest text-xs rounded-xl shadow-xl shadow-slate-200">
-                    Finish Journey
-                  </Button>
+              <div className="space-y-4">
+                <h2 className="text-3xl font-black text-slate-900 tracking-tight">Offer Withdrawn</h2>
+                <div className="p-6 bg-slate-50 border border-slate-100 rounded-2xl inline-block max-w-md">
+                  <p className="text-slate-600 font-medium">The customer has declined the pre-approved terms. Application closing.</p>
                 </div>
               </div>
+              <Button onClick={() => setLocation("/dashboard")} className="bg-[#004499] h-12 px-8 font-black uppercase tracking-widest text-xs shadow-lg shadow-blue-100">
+                Return to Dashboard
+              </Button>
+            </div>
+          )}
+
+          {/* Bank Verification Stage */}
+          {stage === "bank_initiate" && (
+            <div className="p-16 text-center space-y-8 animate-in zoom-in-95 duration-500">
+              <div className="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto shadow-inner border border-emerald-200">
+                <Building2 className="text-emerald-600 h-12 w-12" />
+              </div>
+              <div className="space-y-4">
+                <h2 className="text-3xl font-black text-slate-900 tracking-tight">Bank Verification Initiated</h2>
+                <div className="p-6 bg-emerald-50 border border-emerald-100 rounded-2xl inline-block max-w-lg">
+                  <p className="text-emerald-800 font-black text-lg leading-snug">
+                    A secure <span className="text-[#004499]">Penny Drop</span> and <span className="text-[#004499]">Aggregator Login</span> link has been sent to {mobile}.
+                  </p>
+                  <p className="text-[10px] text-emerald-600 mt-4 font-black uppercase tracking-widest">Awaiting Customer Confirmation</p>
+                </div>
+              </div>
+              <Button onClick={() => setLocation("/dashboard")} className="bg-[#004499] h-12 px-8 font-black uppercase tracking-widest text-xs shadow-lg shadow-blue-100">
+                Finish Lead Entry
+              </Button>
             </div>
           )}
         </CardContent>
